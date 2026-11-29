@@ -24,7 +24,7 @@ The harness is assembled from npm packages under `packages/`, grouped by capabil
 <a id="package-groups"></a>
 ## Package groups
 
-Every package lives in exactly one group; new packages join existing groups, and a new group updates its own README and this table.
+Every package lives in exactly one group; new packages join existing groups, and a new group updates its own README and this table. Product-owned packages such as `mcp/decrypthub-components` and `session/tool-product-sessions` are omitted from group README package tables; [scripts/decrypthub-product.ts](../scripts/decrypthub-product.ts) carries their authoritative list.
 
 | Group | Role |
 |---|---|

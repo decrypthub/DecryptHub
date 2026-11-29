@@ -32,6 +32,8 @@ Use the core packages to build or extend an agent that records durable session h
 | [`agent/`](agent/README.md) | The `Agent` handle plugins program against, plus its live registry and events | `ctx.agents` |
 | [`agent-default-model/`](agent-default-model/README.md) | The deployment default model selection entry points apply to fresh agents | `ctx.agentDefaultModel` |
 | [`agent-loop/`](agent-loop/README.md) | The default agent driver: creates agents and runs the turn and step lifecycle | `ctx.agentLoop` |
+| [`tool-executor-native/`](tool-executor-native/README.md) | Scoped executor for direct tool calls with bounded batch execution | no ctx key |
+| [`tool-executor-ptc/`](tool-executor-ptc/README.md) | Scoped executor for tool calls through `run_code` programs with a generated SDK | no ctx key |
 
 `scope` supplies the shared scoping primitive; `agent` owns the public `Agent` contract, while `agent-loop` is its default implementation, so extension plugins depend on `agent` and the driver stays swappable. `agent-default-model` owns the deployment selection an entry point applies when a session has none of its own. Runnable compositions live under [`packages/bundle`](../bundle/README.md); this group owns only the swappable spine pieces.
 

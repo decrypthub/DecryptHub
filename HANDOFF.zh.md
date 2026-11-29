@@ -14,7 +14,7 @@ cd DecryptHub-DSH
 pnpm install --frozen-lockfile
 ```
 
-阅读[产品设计](PRODUCT-DESIGN.zh.md)、[产品配置](DECRYPTHUB.zh.md)和[仓库说明](AGENTS.md)。WebDecryptHub 是独立的[浏览器组件](https://github.com/decrypthub/WebDecryptHub)。使用与待测桌面版本配套的组件构建，将 `DSH_DESKTOP_WDH_COMPONENT_DIR` 指向其组件目录。组件和桌面端分别维护 Git 历史。
+阅读[产品设计](PRODUCT-DESIGN.zh.md)、[产品配置](DECRYPTHUB.zh.md)和[仓库说明](AGENTS.md)。WebDecryptHub 是独立的[浏览器组件](https://github.com/decrypthub/WebDecryptHub)。使用与待测桌面版本配套的组件构建，将 `DSH_WDH_ENTRY` 指向其入口文件。组件和桌面端分别维护 Git 历史。
 
 ## 验证与交付预览
 
