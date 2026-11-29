@@ -17,12 +17,14 @@ it('omits update/login policy only for explicitly unsigned Windows packages on a
   const environment = { DSH_DESKTOP_APP_ID: 'cn.decrypthub.desktop.preview', DSH_DESKTOP_AUTO_UPDATE_ENV: 'test',
     DSH_DESKTOP_UPDATE_ORIGIN: 'http://192.168.200.195:18081' }
   expect(hasLocalUnsignedWindowsFeed(environment, WINDOWS, true)).toBe(true)
-  expect(() => validateDesktopPackageEnvironment(environment, WINDOWS, { unsigned: true })).not.toThrow()
+  expect(() => { validateDesktopPackageEnvironment(environment, WINDOWS, { unsigned: true }) }).not.toThrow()
   expect(hasLocalUnsignedWindowsFeed(environment, WINDOWS, false)).toBe(false)
   expect(hasLocalUnsignedWindowsFeed({ ...environment, DSH_DESKTOP_AUTO_UPDATE_ENV: 'production' }, WINDOWS, true)).toBe(false)
-  expect(() => validateDesktopPackageEnvironment(environment, WINDOWS, {})).toThrow()
+  expect(() => { validateDesktopPackageEnvironment(environment, WINDOWS, {}) }).toThrow()
   expect(hasLocalUnsignedWindowsFeed({ ...environment, DSH_DESKTOP_UPDATE_ORIGIN: 'https://public.example.com' }, WINDOWS, true)).toBe(false)
-  expect(() => validateDesktopPackageEnvironment({ ...environment, DSH_DESKTOP_UPDATE_ORIGIN: 'https://public.example.com' }, WINDOWS, { unsigned: true })).toThrow()
+  expect(() => {
+    validateDesktopPackageEnvironment({ ...environment, DSH_DESKTOP_UPDATE_ORIGIN: 'https://public.example.com' }, WINDOWS, { unsigned: true })
+  }).toThrow()
   for (const origin of ['http://public.example.com', 'http://192.168.1.1.attacker.example', 'http://user:password@192.168.1.1', 'http://192.168.1.1/path']) {
     expect(() => hasLocalUnsignedWindowsFeed({ ...environment, DSH_DESKTOP_UPDATE_ORIGIN: origin }, WINDOWS, true)).toThrow()
   }
