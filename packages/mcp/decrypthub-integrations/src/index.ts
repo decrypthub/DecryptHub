@@ -102,7 +102,7 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
   })
   ctx.effect(() => ctx.tools.register(defineTool({
     name: 'decrypthub_status',
-    description: 'Read the current chat’s selected mobile App and verify that its original process is still online. If the chat has no target, report WDH availability and the configured Android/iOS services and Apps. If the selected process is stale, ask the user to select it again in the chat. This tool only reads status.',
+    description: 'Read the current chat’s selected mobile App and verify that its original process is still online. For ADH, pass the returned target.id as session to App tools on the configured Host; writes retain ADH control and version checks. If the selected process is stale, ask the user to select it again. If the chat has no target, report WDH availability and configured Android/iOS services and Apps. This tool only reads status.',
     parameters: {},
     output: { schema: { type: 'string' }, render: (_args, value) => [{ type: 'text', text: value }] },
     execute: async (_args, exec) => {
@@ -110,7 +110,7 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
       if (components === undefined) throw new Error('Official component management is unavailable')
       if (exec.agent !== undefined && components.hasChatTarget(exec.agent.id)) {
         const target = await components.chatTarget(exec.agent.id, exec.signal)
-        return JSON.stringify({ target, scope: 'chat', access: 'status-only' }, null, 2)
+        return JSON.stringify({ target, scope: 'chat', access: target?.component === 'adh' ? 'selected-app-tools' : 'status-only' }, null, 2)
       }
       const statuses = await Promise.all((['wdh', 'adh', 'idh'] as const).map(id => components.inspectTargets(id, exec.signal)))
       const selected = config.get()
@@ -120,6 +120,25 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
         configuredEndpoints: { adh: selected.adh.endpoint, idh: selected.idh.endpoint } }, null, 2)
     },
   })), 'decrypthub: read-only integration status')
+  ctx.on('tools/pre-execute', async (exec, next) => {
+    if (exec.name.startsWith('mcp__adh__') && exec.agent !== undefined) {
+      const components = ctx.get('decrypthubComponents')
+      if (components?.hasChatTarget(exec.agent.id)) {
+        try {
+          const target = await components.chatTarget(exec.agent.id, exec.signal)
+          if (target?.component !== 'adh' || target.state !== 'bound') return { kind: 'deny',
+            reason: 'The selected Android process is no longer verified. Refresh its status and select the App again.',
+            info: { name: 'ChatTargetScopeError', code: 'CHAT_TARGET_UNAVAILABLE' } }
+        }
+        catch (error) {
+          ctx.logger.error('Unable to verify the selected Android process', error)
+          return { kind: 'deny', reason: 'The selected Android process is unavailable. Refresh its status before calling ADH.',
+            info: { name: 'ChatTargetScopeError', code: 'CHAT_TARGET_UNAVAILABLE' } }
+        }
+      }
+    }
+    return next()
+  })
   ctx.tools.guard((exec) => {
     const server = typeof exec.arguments === 'object' && exec.arguments !== null && 'server' in exec.arguments
       ? exec.arguments.server : undefined
@@ -134,8 +153,27 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
       return { reason: 'The chat device scope is unavailable. Check its target before using device tools.',
         info: { name: 'ChatTargetScopeError', code: 'CHAT_TARGET_UNAVAILABLE' } }
     }
+    if (exec.name.startsWith('mcp__adh__')) {
+      const target = ctx.get('decrypthubComponents')?.chatTargetScope(exec.agent.id, config.get().adh.endpoint)
+      const args = exec.arguments
+      const rawName = exec.name.slice('mcp__adh__'.length)
+      const properties = ctx.tools.get(exec.name, exec.agent)?.parameters.properties
+      const declaresSession = typeof properties === 'object' && properties !== null && 'session' in properties
+      const scoped = typeof args === 'object' && args !== null && !Array.isArray(args)
+        && 'session' in args && args.session === target?.id
+        && (!('package' in args) || args.package === target?.appId)
+      // These management operations can ignore an incidental session field.
+      const global = ['unpack_package', 'hook_plans'].includes(rawName)
+        || rawName === 'capture_controls' && typeof args === 'object' && args !== null && 'action' in args && args.action === 'save'
+        || rawName === 'trace_session' && typeof args === 'object' && args !== null && 'action' in args && args.action === 'drop'
+        || rawName === 'root_watch' && typeof args === 'object' && args !== null && 'action' in args && ['prepare', 'stop'].includes(String(args.action))
+      const operationSnapshot = rawName !== 'operations'
+        || typeof args === 'object' && args !== null && 'action' in args && args.action === 'snapshot'
+          && !['resource', 'tool', 'arguments', 'id', 'taskId'].some(key => key in args)
+      if (target?.component === 'adh' && target.state === 'bound' && declaresSession && scoped && !global && operationSnapshot) return undefined
+    }
     return {
-      reason: 'This chat is bound to a device for status queries. Use decrypthub_status for the selected App.',
+      reason: 'Use decrypthub_status to verify the selected App. ADH target tools require its exact session and configured Host; device-wide management and other targets are not allowed from this chat.',
       info: { name: 'ChatTargetScopeError', code: 'CHAT_TARGET_STATUS_ONLY' },
     }
   })

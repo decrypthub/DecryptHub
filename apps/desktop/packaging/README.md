@@ -38,6 +38,8 @@ Set `DSH_DESKTOP_PACKAGE_CACHE_DIR` to an absolute build-cache directory for reu
 
 ## Release versions
 
+An explicitly unsigned Windows build using `DSH_DESKTOP_UPDATE_ORIGIN` on a private HTTP origin omits the mandatory-update/login policy, matching the local test channel. The shared feed validator rejects public HTTP hosts, credentials and non-origin URLs. Signed Windows builds and unsigned public HTTPS feeds retain their policy requirements. This exception does not publish a production package or relax transport/signing checks.
+
 Before each Desktop packaging run, first confirm the complete version string with the current user. Check the selected deployment, dsh base version, retained release records, and published objects, then propose the exact version for approval. Do not start packaging until the user confirms that version; the deployment setting alone does not authorize a version choice.
 
 Record the current dsh version as the base. A production Desktop release uses that exact version, including any `alpha`, `beta`, or `rc` identifiers. A test release preserves the complete prerelease base and appends `.YYYYMMDD.index`; a stable base uses `-test.YYYYMMDD.index` instead.

@@ -23,7 +23,7 @@ import { z } from 'zod'
 import { mountAgentLoopTestDependencies, mountAgentLoopTestHarness } from '@deepseek-ai/dsh-agent-loop-testkit'
 import type { PeerId, Principal, RemoteInvocation } from '@deepseek-ai/dsh-typert-protocol'
 import { promises as fs } from 'node:fs'
-import { createHash } from 'node:crypto'
+import { createHash, createHmac } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL, fileURLToPath } from 'node:url'
@@ -418,6 +418,7 @@ it('exposes and persists official connection choices and permits only the owner 
 async function openDevice(component: 'adh' | 'idh', name: string) {
   let endpoint = ''
   let generation = 1
+  let responding = true
   const pid = 42
   const seen: string[] = []
   const identity = () => ({
@@ -437,6 +438,16 @@ async function openDevice(component: 'adh' | 'idh', name: string) {
         schemaVersion: 1, component, version: '2', checkedAt: new Date().toISOString(),
         connections: [{ endpoint, online: true }], targets: [identity()],
       }))
+    } else if (component === 'adh' && request.url === '/capabilities') {
+      response.end(JSON.stringify({ jsonrpc: '2.0', id: 1, result: { content: [{ type: 'text', text: JSON.stringify({ ok: true,
+        route: { kind: 'device-runtime', connectionId: 'fixture-connection', target: { deviceId: '00000000-0000-4000-8000-000000000001', package: identity().package } } }) }] } }))
+    } else if (component === 'adh' && request.url === '/snapshot') {
+      if (!responding) { response.writeHead(503).end(); return }
+      response.end(JSON.stringify({ jsonrpc: '2.0', id: 1, result: { content: [{ type: 'text', text: JSON.stringify({ observation: { freshness: 'fresh', snapshot: { schemaVersion: 1 } } }) }] } }))
+    } else if (component === 'adh' && request.url?.startsWith('/echo?')) {
+      const session = new URL(request.url, 'http://fixture').searchParams.get('session')
+      response.writeHead(session === identity().id ? 200 : 409)
+      response.end(JSON.stringify({ session, app: name, generation }))
     } else if (component === 'idh' && request.url === '/call') {
       response.end(JSON.stringify({
         structuredContent: { processGeneration: `${name}-${generation}`, process: { pid, bundleId: identity().bundle } },
@@ -461,6 +472,7 @@ async function openDevice(component: 'adh' | 'idh', name: string) {
     base, seen,
     choice: () => ({ component, endpoint, id: identity().id, pid: String(pid), appId: identity().bundle }),
     restart: () => { generation++ },
+    stopResponding: () => { responding = false },
   }
 }
 
@@ -572,9 +584,151 @@ it.each(['adh', 'idh'] as const)('restores the %s chat target and its read-only 
     expect(status.isError).toBe(false)
     expect(JSON.parse(String(status.value))).toMatchObject({ target: { name: 'original', state: 'stale' }, scope: 'chat' })
     expect(second.seen).toEqual([])
-    await expect(checkGuard()).resolves.toMatchObject(denied)
+    await expect(checkGuard()).resolves.toMatchObject(component === 'adh'
+      ? { isError: true, error: { info: { code: 'CHAT_TARGET_UNAVAILABLE' } } } : denied)
     expect(marker).not.toHaveBeenCalled()
   } finally {
     await reopened.ctx.fiber.dispose()
   }
 }, 15_000)
+
+it('lets the desktop Agent call ADH for the selected App and refuses other processes, Hosts and device-wide operations', async () => {
+  const [first, other] = await Promise.all([openDevice('adh', 'selected'), openDevice('adh', 'other')])
+  const { ctx, harness, home } = await mountProfile({ adh: { endpoint: first.base, devices: [first.base, other.base] } })
+  const statusCli = fileURLToPath(new URL('./fixture-device-cli.ts', import.meta.url))
+  const mcpCli = fileURLToPath(new URL('./fixture-adh-cli.ts', import.meta.url))
+  vi.spyOn(ctx.decrypthubComponents, 'runtime').mockImplementation(async (_id, _command, args, endpoint) =>
+    ({ command: process.execPath, args: [args[0] === 'mcp' ? mcpCli : statusCli, ...args, ...(endpoint ? ['--endpoint', endpoint] : [])], env: {}, cwd: home }))
+  const namespace = ctx.settings.describe().find(row => row.ns === 'decrypthub-integrations')!
+  await ctx.decrypthubComponents.configure('adh', true, 'adh', ['mcp'], first.base, 'system', namespace.revision)
+  await vi.waitFor(() => { expect(ctx.mcpManager.list()).toMatchObject([{ name: 'adh', status: { state: 'connected' } }]) })
+  const agent = await harness.create(SessionId('adh-enabled-chat'), { provider: 'test', model: 'model' }, { cwd: home })
+  const signal = new AbortController().signal
+  await ctx.decrypthubComponents.setChatTarget(agent.id, first.choice(), signal)
+  const call = (name: string, args: Record<string, string>) => executeToolFixture(ctx,
+    { signal, agent, callId: ToolCallId('adh-scoped-call'), name, arguments: args })
+  const requests: GenerateOptions[] = []
+  class Adapter extends LlmAdapter {
+    async * stream(options: GenerateOptions): AsyncIterable<StreamChunk> {
+      requests.push(options)
+      if (requests.length === 1) yield* callChunks('decrypthub_status', {})
+      else if (requests.length === 2) yield* callChunks('mcp__adh__target_echo', { session: first.choice().id })
+      else {
+        yield { type: 'block-start', index: 0, blockType: 'text' }
+        yield { type: 'text-delta', index: 0, text: 'ADH selected App read completed.' }
+        yield { type: 'block-end', index: 0, block: { type: 'text', text: 'ADH selected App read completed.' } }
+        yield { type: 'finish', reason: { kind: 'stop' } }
+      }
+    }
+  }
+  ctx.effect(() => ctx.llm.registerAdapter(['test'], new Adapter()))
+  first.seen.length = 0; other.seen.length = 0
+  agent.followup(createUserMessage({ content: [{ type: 'text', text: 'Use ADH to read the selected App.' }], source: { kind: 'user' } }))
+  await agent.whenIdle()
+  const results = agent.session.snapshotEvents().filter(event => event.type === 'tool/result')
+  expect(results).toMatchObject([{ data: { message: { isError: false } } },
+    { data: { message: { isError: false, content: [{ text: JSON.stringify({ session: first.choice().id, app: 'selected', generation: 1 }) }] } } }])
+  expect(requests[1]?.tools?.map(tool => tool.name)).toContain('mcp__adh__target_echo')
+  expect(other.seen).toEqual([])
+  expect(first.seen.some(url => url.startsWith('/echo?'))).toBe(true)
+  for (const [name, args] of [
+    ['mcp__adh__target_echo', { session: other.choice().id }],
+    ['mcp__adh__target_echo', { session: first.choice().id, package: 'different.app' }],
+    ['mcp__adh__device_marker', { session: first.choice().id }],
+  ] as const) {
+    first.seen.length = 0
+    expect((await call(name, args)).isError).toBe(true)
+    expect(first.seen.some(url => url.startsWith('/echo?'))).toBe(false)
+  }
+  first.stopResponding()
+  const unreachable = await call('mcp__adh__target_echo', { session: first.choice().id })
+  expect(unreachable).toMatchObject({ isError: true, error: { info: { code: 'CHAT_TARGET_UNAVAILABLE' } } })
+  first.restart()
+  first.seen.length = 0
+  expect((await call('mcp__adh__target_echo', { session: 'selected-1' })).isError).toBe(true)
+  expect(first.seen.some(url => url.startsWith('/echo?'))).toBe(false)
+  await ctx.decrypthubComponents.setChatTarget(agent.id, other.choice(), signal)
+  expect((await call('mcp__adh__target_echo', { session: other.choice().id })).isError).toBe(true)
+  expect(other.seen.some(url => url.startsWith('/echo?'))).toBe(false)
+  console.log('DESKTOP_ADH: SELECTED_APP_CALL_SUCCEEDED; OTHER_SESSION/HOST/PACKAGE/DEVICE_WRITE/REUSED_PID_DENIED_BEFORE_DISPATCH; MODEL_RESULTS_LOGGED')
+}, 30_000)
+
+it.skipIf(!process.env.DECRYPTHUB_ADH_E2E)('calls the published ADH CLI and the owned physical Sandbox through the desktop Agent', async () => {
+  const endpoint = z.url().parse(process.env.DECRYPTHUB_ADH_ENDPOINT)
+  const command = z.string().min(1).parse(process.env.DECRYPTHUB_ADH_CLI)
+  const { ctx, harness, home } = await mountProfile({ adh: { endpoint, devices: [endpoint] } })
+  const namespace = ctx.settings.describe().find(row => row.ns === 'decrypthub-integrations')!
+  await ctx.decrypthubComponents.configure('adh', true, command, ['mcp'], endpoint, 'system', namespace.revision)
+  await vi.waitFor(() => { expect(ctx.mcpManager.list()).toMatchObject([{ name: 'adh', status: { state: 'connected' } }]) }, { timeout: 15_000 })
+  const inventory = await ctx.decrypthubComponents.inspectTargets('adh', new AbortController().signal)
+  const own = inventory.targets.filter(row => row.online && row.package === 'com.adh.sandbox')
+  expect(own).toHaveLength(1)
+  const target = own[0]!
+  const agent = await harness.create(SessionId('adh-physical-chat'), { provider: 'test', model: 'model' }, { cwd: home })
+  await ctx.decrypthubComponents.setChatTarget(agent.id,
+    { component: 'adh', endpoint: target.endpoint, id: target.id, pid: String(target.pid), appId: 'com.adh.sandbox' }, new AbortController().signal)
+  const capture = () => {
+    const capabilities = agent.session.snapshotEvents().filter(event => event.type === 'tool/result')[1]
+    const text = capabilities?.data.message.content.find(block => block.type === 'text')
+    if (text?.type !== 'text') throw new Error('Missing authenticated ADH route')
+    const value = z.object({ route: z.object({ kind: z.literal('device-runtime'), connectionId: z.string(),
+      target: z.object({ deviceId: z.string(), package: z.literal('com.adh.sandbox') }) }) }).parse(JSON.parse(text.text))
+    return { session: target.id, package: 'com.adh.sandbox', deviceId: value.route.target.deviceId, connectionId: value.route.connectionId }
+  }
+  const meta = () => {
+    const result = agent.session.snapshotEvents().filter(event => event.type === 'tool/result').at(-1)
+    const text = result?.data.message.content.find(block => block.type === 'text')
+    if (text?.type !== 'text') throw new Error('Missing operation snapshot')
+    const snapshot = z.object({ revision: z.number(), epoch: z.number(), hostEpoch: z.number() }).parse(JSON.parse(text.text))
+    return { expectedRevision: snapshot.revision, controlEpoch: snapshot.epoch, hostEpoch: snapshot.hostEpoch }
+  }
+  let step = 0
+  class Adapter extends LlmAdapter {
+    async * stream(): AsyncIterable<StreamChunk> {
+      step++
+      const previous = agent.session.snapshotEvents().filter(event => event.type === 'tool/result').at(-1)
+      if (previous?.data.message.isError) {
+        yield { type: 'block-start', index: 0, blockType: 'text' }
+        yield { type: 'text-delta', index: 0, text: 'Stopped after the failed ADH prerequisite; no dependent write was sent.' }
+        yield { type: 'block-end', index: 0, block: { type: 'text', text: 'Stopped after the failed ADH prerequisite; no dependent write was sent.' } }
+        yield { type: 'finish', reason: { kind: 'stop' } }
+        return
+      }
+      if (step === 1) yield* callChunks('decrypthub_status', {})
+      else if (step === 2) yield* callChunks('mcp__adh__capabilities', { session: target.id })
+      else if (step === 3) yield* callChunks('mcp__adh__capture_controls', { ...capture(), action: 'observe' })
+      else if (step === 4 || step === 6) yield* callChunks('mcp__adh__operations', { action: 'snapshot', session: target.id })
+      else if (step === 5) yield* callChunks('mcp__adh__capture_controls', { ...capture(), action: 'claim', _operation: meta() })
+      else if (step === 7) yield* callChunks('mcp__adh__java_call', { session: target.id, className: 'com.adh.sandbox.JavaCrypto',
+        method: 'jcaChainFixture', params: 'java.lang.String', args: ['hmac-sha256-output'], _operation: meta() })
+      else {
+        yield { type: 'block-start', index: 0, blockType: 'text' }
+        yield { type: 'text-delta', index: 0, text: 'Owned Sandbox HMAC call completed through ADH.' }
+        yield { type: 'block-end', index: 0, block: { type: 'text', text: 'Owned Sandbox HMAC call completed through ADH.' } }
+        yield { type: 'finish', reason: { kind: 'stop' } }
+      }
+    }
+  }
+  ctx.effect(() => ctx.llm.registerAdapter(['test'], new Adapter()))
+  agent.followup(createUserMessage({ content: [{ type: 'text', text: 'Use ADH on our selected Sandbox: read capture state, explicitly claim control, then invoke the owned HMAC fixture once.' }], source: { kind: 'user' } }))
+  await agent.whenIdle()
+  const results = agent.session.snapshotEvents().filter(event => event.type === 'tool/result')
+  const evidence = process.env.DECRYPTHUB_ADH_EVIDENCE
+  if (evidence) await fs.writeFile(evidence, JSON.stringify({ command, endpoint, target, results,
+    schemas: ctx.tools.schemas(agent).filter(tool => ['mcp__adh__capture_controls', 'mcp__adh__operations', 'mcp__adh__java_call'].includes(tool.name)) }, null, 2))
+  expect(results).toHaveLength(7)
+  const failures = results.filter(row => row.data.message.isError)
+  expect(failures, JSON.stringify(failures)).toHaveLength(0)
+  const bodies = results.map((row): unknown => {
+    const text = row.data.message.content.find(block => block.type === 'text')
+    if (text?.type !== 'text') throw new Error('Missing physical tool result')
+    return JSON.parse(text.text)
+  })
+  z.object({ observation: z.object({ freshness: z.literal('fresh'), rpcCount: z.literal(1) }) }).parse(bodies[2])
+  const invoked = z.object({ ok: z.literal(true), result: z.object({ result: z.string() }),
+    _operation: z.object({ state: z.literal('succeeded') }) }).parse(bodies[6])
+  const fixture = z.object({ kind: z.literal('hmac-sha256-output'), input: z.string(), output: z.string(), key: z.string() }).parse(JSON.parse(invoked.result.result))
+  expect(createHmac('sha256', Buffer.from(fixture.key, 'hex')).update(Buffer.from(fixture.input, 'hex')).digest('hex')).toBe(fixture.output)
+  if (evidence) await fs.writeFile(evidence, JSON.stringify({ ok: true, driver: 'deterministic model adapter; real desktop Agent pipeline, published stdio CLI, Host and physical Sandbox', command, endpoint, target, results, independentHmacMatch: true }, null, 2))
+  console.log('DESKTOP_ADH_PHYSICAL: SEVEN_AGENT_TOOL_RESULTS_LOGGED; AUTHENTICATED_ROUTE_FROM_CAPABILITIES; FRESH_READ_ONE_RPC; EXPLICIT_CLAIM; OWN_HMAC_EXECUTED_ONCE; INDEPENDENT_HMAC_MATCH')
+}, 60_000)

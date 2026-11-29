@@ -48,7 +48,7 @@ The Agent owns its child Fiber. Disposing the Agent or this product plugin drain
 
 #### What the model sees
 
-When a chat has a selected device and app, `decrypthub_status` reports the selection and the original process's validity. The selection remains read-only after restart and while awaiting reselection. An unbound chat gets the component inventory and the configured endpoints. WDH uses the current Agent's browser connection.
+When a chat has a selected device and app, `decrypthub_status` reports the selection and the original process's validity. A bound ADH chat can call `mcp__adh__*` App tools with the exact selected `target.id` as `session`, on the same configured Host. Each call first refreshes process identity through the official CLI; final dispatch refuses changed selections, another package or Host, and device-wide management. Operation snapshots are limited to the selected session; Host write versions, controller leases, manual holds and unknown outcomes remain authoritative. Restarted or unavailable processes require explicit reselection, never automatic retargeting or write replay. IDH selections remain status-only. An unbound chat gets the component inventory and configured endpoints. WDH uses the current Agent's browser connection.
 
 #### Token effect
 

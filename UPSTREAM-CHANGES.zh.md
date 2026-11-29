@@ -72,6 +72,8 @@ Windows 原生更新提示和状态窗口显示 DecryptHub。聊天等待状态�
 
 ## 构建与生成器登记
 
+显式未签名 Windows 包使用私有 HTTP 验收源时，不附带强制更新/登录策略，保留既有本地测试体验。签名包和公共 HTTPS 源保留上游策略校验。此例外由 `desktop-package-environment` 拥有、`electron-builder-config` 消费；上游支持同等私有测试区分后退休。
+
 `apps/cli/package.json`、`packages/bundle/web-app/package.json`、编译引用与别名登记产品包和 overlay。`scripts/product-package-policy.ts`、`scripts/check-workspace-constraints.ts`、`scripts/decrypthub-product.ts`声明包归属。`gen-cordis-catalog`、`gen-doc-graphs`、`gen-tool-catalog` 与 README 模型体验映射登记产品服务、类型和工具。这些是显式登记点，不改变执行语义。
 
 ## 同步与验证

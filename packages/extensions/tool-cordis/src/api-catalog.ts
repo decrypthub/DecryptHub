@@ -1032,6 +1032,12 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
         returns: 'true while a selection exists or a change is in progress.',
       },
       {
+        signature: 'chatTargetScope(sessionId: SessionId, address: string): ChatTargetView | null',
+        description: 'Read the selected process for final tool dispatch, without discovering or changing a target.',
+        parameters: [{ name: 'sessionId', description: 'owning chat.' }, { name: 'address', description: 'Host endpoint used by the configured MCP gateway.' }],
+        returns: 'the retained selection, unavailable during a change or on a different Host.',
+      },
+      {
         signature: '@Remote async chatTarget(sessionId: SessionId, signal: AbortSignal): Promise<ChatTargetView | null>',
         description: 'Read only this chat\'s chosen device and verify the original process identity.',
         parameters: [{ name: 'sessionId', description: 'owning chat.' }, { name: 'signal', description: 'caller lifetime.' }],

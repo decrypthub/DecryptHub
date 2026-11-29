@@ -72,6 +72,8 @@ Each row is an inherited runtime or packaging implementation that still differs 
 
 ## Build and generator registrations
 
+The explicitly unsigned Windows package on a private HTTP qualification feed omits mandatory-update/login policy to preserve the existing local test experience. Signed packages and public HTTPS feeds retain upstream policy validation. The exception is owned by `desktop-package-environment` and consumed by `electron-builder-config`; retire it when upstream provides the same private-test distinction.
+
 `apps/cli/package.json`, `packages/bundle/web-app/package.json`, compiler references and aliases register the product packages and overlay. `scripts/product-package-policy.ts`, `scripts/check-workspace-constraints.ts` and `scripts/decrypthub-product.ts` classify package ownership. `gen-cordis-catalog`, `gen-doc-graphs`, `gen-tool-catalog` and README model-experience maps register product services, types and tools. These are explicit registration sites, not changes to execution semantics.
 
 ## Sync and verification

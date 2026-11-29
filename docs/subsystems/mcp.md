@@ -176,6 +176,13 @@ One owner of official installations; the MCP client remains the transport owner.
  */
 hasChatTarget(sessionId: SessionId): boolean
 
+/** Read the selected process for final tool dispatch, without discovering or changing a target.
+ * @param sessionId - owning chat.
+ * @param address - Host endpoint used by the configured MCP gateway.
+ * @returns the retained selection, unavailable during a change or on a different Host.
+ */
+chatTargetScope(sessionId: SessionId, address: string): ChatTargetView | null
+
 /** Read only this chat's chosen device and verify the original process identity.
  * @param sessionId - owning chat.
  * @param signal - caller lifetime.

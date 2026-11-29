@@ -111,6 +111,20 @@ function requireReadableFile(environment, name) {
 }
 
 /**
+ * Identify an unsigned Windows package using an explicitly configured private HTTP test feed.
+ * @param {NodeJS.ProcessEnv} environment Deployment settings; no network request is made.
+ * @param {{ platform: string, arch: string }} target Selected build target.
+ * @param {boolean} unsigned Whether this invocation is explicitly unsigned.
+ * @returns {boolean} True only for the private HTTP origins accepted by the qualification feed validator.
+ */
+export function hasLocalUnsignedWindowsFeed(environment, target, unsigned) {
+  if (target.platform !== 'win32' || !unsigned || environment.DSH_DESKTOP_AUTO_UPDATE_ENV !== 'test') return false
+  const feed = resolveDesktopUnsignedUpdateConfig(environment, target.platform, target.arch)
+  // The shared validator rejects public HTTP hosts, credentials, paths and query strings.
+  return feed !== undefined && new URL(feed.origin).protocol === 'http:'
+}
+
+/**
  * Validate the packaging mode before preparation without invoking a token or Apple's services.
  * @param {NodeJS.ProcessEnv} environment Selected local defaults or file-owned release settings.
  * @param {{ platform: 'win32' | 'darwin', arch: string }} target Selected release target.
@@ -121,7 +135,8 @@ export function validateDesktopPackageEnvironment(environment, target, options =
   resolveDesktopTargetBuildPaths(environment, target.platform, target.arch)
   resolveDesktopAppId(environment)
   resolveNpmRegistry(environment)
-  if (target.platform !== 'darwin' || !options.unsigned) resolveDesktopPolicyEnvironment(environment)
+  if (!(target.platform === 'darwin' && options.unsigned)
+    && !hasLocalUnsignedWindowsFeed(environment, target, options.unsigned === true)) resolveDesktopPolicyEnvironment(environment)
   if (target.platform === 'darwin') resolveMacOSPackageSettings(environment)
   else resolveWindowsPackageSettings(environment)
   if (options.unsigned) {
