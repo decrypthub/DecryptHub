@@ -1,0 +1,28 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/README.md
+/:
+  en: 47c81446e3add371
+  zh: 7f4d4514bcbefddb
+/decrypthub-desktop-documentation:
+  en: 3b0702ccf8ed4781
+  zh: 856228dafabf6214
+/decrypthub-desktop-documentation/summary:
+  en: 6c20854ff95311ee
+  zh: e94b803d884d3377
+/decrypthub-desktop-documentation/table-of-contents:
+  en: 2fd7a9259fd54417
+  zh: 30ae7430e7f2fc30
+/decrypthub-desktop-documentation/reading-path:
+  en: b1cc7853d67601b2
+  zh: ab6a6547c24f7418
+/decrypthub-desktop-documentation/task-map:
+  en: ec6383e6c2f7799c
+  zh: e4ebbc77625671b7
+/decrypthub-desktop-documentation/architecture-and-implementation-references:
+  en: b836b4ec55c332db
+  zh: 7325635df3d935ea
+/decrypthub-desktop-documentation/documentation-ownership:
+  en: 8c093944862eefe3
+  zh: 3c5b1515ff23e26a

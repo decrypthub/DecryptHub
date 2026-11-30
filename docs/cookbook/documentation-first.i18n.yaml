@@ -1,0 +1,28 @@
+# Bilingual-pair consistency record for documentation-first.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/cookbook/documentation-first.md
+/:
+  en: fe61aab08b388040
+  zh: c496b7f807454b8c
+/documentation-first-development:
+  en: b3fe8077f3251875
+  zh: f885c6c09528ff32
+/documentation-first-development/summary:
+  en: 226e774d59a3973d
+  zh: 20e48941a2d1574e
+/documentation-first-development/table-of-contents:
+  en: a45d345e3ed714e3
+  zh: 64975a235e46896c
+/documentation-first-development/before-looking-up-or-changing-code:
+  en: ffc403039d6a956a
+  zh: 78b9e5f84c773ea6
+/documentation-first-development/after-the-change:
+  en: bde60e44f1a850d7
+  zh: 274b4fa3a47a32a7
+/documentation-first-development/maintenance-template:
+  en: b80aa3fca4e428b9
+  zh: 6c297c89a4de6a34
+/documentation-first-development/verification-and-delivery:
+  en: d786afd05a0e2811
+  zh: 73d7c6445c31a8dc

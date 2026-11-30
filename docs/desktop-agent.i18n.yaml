@@ -1,0 +1,28 @@
+# Bilingual-pair consistency record for desktop-agent.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/desktop-agent.md
+/:
+  en: f160efb3ee5ed2e8
+  zh: ba5eb65d83720dfa
+/desktop-implementation-map:
+  en: 1e09001d43975979
+  zh: c219dc0b099ef133
+/desktop-implementation-map/summary:
+  en: 5cbc262e1850f9cd
+  zh: a5474703476967d4
+/desktop-implementation-map/table-of-contents:
+  en: 146922ee134bd6b4
+  zh: cf1b9e78b2b776b6
+/desktop-implementation-map/composition:
+  en: e88b7c06e9b1cfd7
+  zh: 8ba3a6d9d7d6759c
+/desktop-implementation-map/cross-layer-lookup-paths:
+  en: 7f60015e1031bb77
+  zh: 0e77f3154805626e
+/desktop-implementation-map/data-and-configuration-owners:
+  en: 1dfe455d43c824ec
+  zh: 3c90f1f1b329d3da
+/desktop-implementation-map/change-placement-and-verification:
+  en: e0675a366b2097b9
+  zh: 18b945133c0b746b
