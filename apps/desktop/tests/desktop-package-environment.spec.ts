@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { loadDesktopPackageEnvironment, localMacOSPackageEnvironment, validateDesktopPackageEnvironment } from '../scripts/desktop-package-environment.mjs'
+import { hasLocalUnsignedWindowsFeed, loadDesktopPackageEnvironment, localMacOSPackageEnvironment, validateDesktopPackageEnvironment } from '../scripts/desktop-package-environment.mjs'
 import { resolveWindowsPackageSettings } from '../scripts/windows-package-settings.mjs'
 
 const WINDOWS = { platform: 'win32', arch: 'x64' } as const
@@ -12,6 +12,23 @@ const POLICY = { DSH_DESKTOP_MANDATORY_UPDATE_TEST_ORIGIN: 'https://policy.examp
 const RELEASE = { ...POLICY, DSH_DESKTOP_APP_ID: 'com.example.desktop', DOWNLOAD_TEST_ORIGIN: 'https://updates.example.com',
   DOWNLOAD_TEST_RELEASE_ID: '0123456789abcdef0123456789abcdef' }
 const MAC_IDENTITY = { DSH_DESKTOP_MACOS_SIGNING_IDENTITY: 'Example Company (TEAMID1234)', DSH_DESKTOP_MACOS_TEAM_ID: 'TEAMID1234' }
+
+it('omits update/login policy only for explicitly unsigned Windows packages on a private HTTP feed', () => {
+  const environment = { DSH_DESKTOP_APP_ID: 'cn.decrypthub.desktop.preview', DSH_DESKTOP_AUTO_UPDATE_ENV: 'test',
+    DSH_DESKTOP_UPDATE_ORIGIN: 'http://192.168.200.195:18081' }
+  expect(hasLocalUnsignedWindowsFeed(environment, WINDOWS, true)).toBe(true)
+  expect(() => { validateDesktopPackageEnvironment(environment, WINDOWS, { unsigned: true }) }).not.toThrow()
+  expect(hasLocalUnsignedWindowsFeed(environment, WINDOWS, false)).toBe(false)
+  expect(hasLocalUnsignedWindowsFeed({ ...environment, DSH_DESKTOP_AUTO_UPDATE_ENV: 'production' }, WINDOWS, true)).toBe(false)
+  expect(() => { validateDesktopPackageEnvironment(environment, WINDOWS, {}) }).toThrow()
+  expect(hasLocalUnsignedWindowsFeed({ ...environment, DSH_DESKTOP_UPDATE_ORIGIN: 'https://public.example.com' }, WINDOWS, true)).toBe(false)
+  expect(() => {
+    validateDesktopPackageEnvironment({ ...environment, DSH_DESKTOP_UPDATE_ORIGIN: 'https://public.example.com' }, WINDOWS, { unsigned: true })
+  }).toThrow()
+  for (const origin of ['http://public.example.com', 'http://192.168.1.1.attacker.example', 'http://user:password@192.168.1.1', 'http://192.168.1.1/path']) {
+    expect(() => hasLocalUnsignedWindowsFeed({ ...environment, DSH_DESKTOP_UPDATE_ORIGIN: origin }, WINDOWS, true)).toThrow()
+  }
+})
 
 async function withDirectory(action: (directory: string) => Promise<void>): Promise<void> {
   const directory = await mkdtemp(join(tmpdir(), 'desktop-env-'))

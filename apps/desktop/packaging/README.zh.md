@@ -38,6 +38,8 @@ description: "在本地或 Windows／macOS Actions 中生成 Desktop 安装包�
 
 ## 发布版本
 
+显式未签名的 Windows 构建使用 `DSH_DESKTOP_UPDATE_ORIGIN` 私有 HTTP 源时，不附带强制更新/登录策略，与本地测试通道一致。共享清单校验器拒绝公共 HTTP 主机、凭据及非源地址。签名 Windows 构建和未签名公共 HTTPS 源仍要求策略配置。此例外不发布正式包，也不放松传输或签名检查。
+
 每次 Desktop 打包前，第一步都要与当前用户确认完整版本号。检查所选部署环境、dsh 基础版本、保留的发布记录和已发布对象，再提出准确版本供用户确认。用户确认前不得启动打包；仅选择部署环境不代表用户已认可版本号。
 
 记录当前 dsh 版本作为基础版本。production Desktop 使用完全相同的版本，包括其中的 `alpha`、`beta` 或 `rc` 标识。test 发布保留完整的预发布基础版本并追加 `.YYYYMMDD.index`；稳定基础版本则追加 `-test.YYYYMMDD.index`。

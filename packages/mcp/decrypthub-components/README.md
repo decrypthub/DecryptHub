@@ -9,6 +9,8 @@ English | [中文](README.zh.md)
 
 `inspectTargets` runs the verified component CLI with `status --json`, a deadline, and bounded stdout. The snapshot retains the observation time and reports unsupported or failed CLIs explicitly. Device status reads never change configuration or target processes.
 
+`chatTarget` refreshes the selected process identity; ADH additionally reads Host route metadata and a fresh capture observation through the official CLI because the Host inventory can retain a dead process. It uses the narrow snapshot permission, not general command access or a controller lease, and does not discover targets. `chatTargetScope` supplies a copied retained selection for the trusted final tool guard. A pending selection change or a different configured Host makes that selection unavailable. Neither read rebinds a restarted process.
+
 ## Summary
 
 Inspect WDH, ADH and IDH availability, check official releases, and activate verified component versions. Downloads have size limits and SHA-256 verification; archives reject links and unsafe paths. Failed or cancelled installation retains the previous active version. Device connections use separately configured daemon addresses.

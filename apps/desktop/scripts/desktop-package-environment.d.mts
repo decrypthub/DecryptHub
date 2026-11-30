@@ -8,6 +8,16 @@
 export function localMacOSPackageEnvironment(environment?: NodeJS.ProcessEnv): NodeJS.ProcessEnv
 
 /**
+ * Identify an unsigned Windows package using an explicitly configured private HTTP test feed.
+ * @param environment Deployment settings; no network request is made.
+ * @param target Selected build target.
+ * @param unsigned Whether this invocation is explicitly unsigned.
+ * @returns True only for private HTTP origins accepted by the qualification feed validator.
+ */
+export function hasLocalUnsignedWindowsFeed(environment: NodeJS.ProcessEnv,
+  target: { platform: string, arch: string }, unsigned: boolean): boolean
+
+/**
  * Read a machine preset when selected, otherwise the target's required dotenv; no ambient release fallback.
  * PACKAGE_TEST_RELEASE_ID overrides the test preset only; blank retains its configured ID.
  * PACKAGE_MACOS_ZIP_COMPRESSION_LEVEL overrides the Mac file setting with 3 or 7; an empty value is invalid.

@@ -369,6 +369,28 @@ export class DecryptHubComponents extends TypertRemoteService {
       && String(row.pid) === pid && appId(row) === choice.appId)
     if (target === undefined) return 'stale'
     let generation = target.id
+    if (component === 'adh') {
+      const unwrap = (raw: string): unknown => {
+        const reply = z.object({ result: z.object({ isError: z.literal(false).optional(),
+          content: z.array(z.object({ type: z.literal('text'), text: z.string() })).min(1) }) }).parse(JSON.parse(raw))
+        const first = reply.result.content[0]
+        if (first === undefined) throw new Error('ADH returned no observation content')
+        return JSON.parse(first.text)
+      }
+      const metadata = await this.readDeviceCommand('adh', config.command,
+        ['call', 'capabilities', '--arguments', JSON.stringify({ session: id }), '--json', '--endpoint', address], lifetime)
+      const route = z.object({ ok: z.literal(true), route: z.object({ kind: z.literal('device-runtime'), connectionId: z.string().min(1),
+        target: z.object({ deviceId: z.string().min(1), package: z.string().min(1) }) }) }).safeParse(unwrap(metadata))
+      if (!route.success) return 'unavailable'
+      if (route.data.route.target.package !== choice.appId) return 'stale'
+      const observed = await this.readDeviceCommand('adh', config.command,
+        ['call', 'capture_controls', '--arguments', JSON.stringify({ action: 'observe', session: id, package: choice.appId,
+          deviceId: route.data.route.target.deviceId, connectionId: route.data.route.connectionId }), '--json', '--endpoint', address], lifetime)
+      // Use the narrow observation permission, not a general command or a controller lease.
+      const snapshot = z.object({ observation: z.object({ freshness: z.literal('fresh'),
+        snapshot: z.object({ schemaVersion: z.literal(1) }) }) }).safeParse(unwrap(observed))
+      if (!snapshot.success) return 'unavailable'
+    }
     if (component === 'idh') {
       // Only this fixed metadata operation is used. The selected App or the model cannot supply a tool name.
       const result = await this.readDeviceCommand('idh', config.command,
@@ -388,6 +410,19 @@ export class DecryptHubComponents extends TypertRemoteService {
    */
   hasChatTarget(sessionId: SessionId): boolean {
     return this.targetWrites.has(sessionId) || this.targetTable().get(sessionId) !== undefined
+  }
+
+  /** Read the selected process for final tool dispatch, without discovering or changing a target.
+   * @param sessionId - owning chat.
+   * @param address - Host endpoint used by the configured MCP gateway.
+   * @returns the retained selection, unavailable during a change or on a different Host.
+   */
+  chatTargetScope(sessionId: SessionId, address: string): ChatTargetView | null {
+    const binding = this.targetTable().get(sessionId)
+    if (binding === undefined) return null
+    const unavailable = this.targetWrites.has(sessionId)
+      || endpointKey(binding.view.component, address) !== endpointKey(binding.view.component, binding.address)
+    return { ...binding.view, ...(unavailable ? { state: 'unavailable' as const } : {}) }
   }
 
   /** Read only this chat's chosen device and verify the original process identity.
