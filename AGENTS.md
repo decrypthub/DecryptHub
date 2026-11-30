@@ -15,7 +15,8 @@ Record each externally perceptible breaking change immediately in an [upgrade gu
 ## Repository layout
 
 ```
-vendor/      Vendored Cordis (vendor/README.md)
+vendor/      Vendored Cordis
+patches/     dependency patches
 packages/    @deepseek-ai/dsh-<pkg> workspaces at packages/<group>/<pkg>/
   core/                 agent/session API
   api/                  remote BFF
@@ -32,6 +33,7 @@ packages/    @deepseek-ai/dsh-<pkg> workspaces at packages/<group>/<pkg>/
   lsp/                  language servers
   skill/                skill loading
   web/                  search/fetch tools
+  document/             Office tools
   computer-use/         computer interaction
   browser-use/          browser interaction
   compaction/           context compaction
@@ -55,6 +57,7 @@ packages/    @deepseek-ai/dsh-<pkg> workspaces at packages/<group>/<pkg>/
   storage/              non-session storage
   workspace/            workspace entities
   feedback/             human feedback
+  telemetry/            OTel reporting
   identity/             anonymous identity
   settings/             user settings
   credentials/          credentials/authorization
@@ -66,15 +69,17 @@ packages/    @deepseek-ai/dsh-<pkg> workspaces at packages/<group>/<pkg>/
   host/                 GUI host
   client/               GUI client
   mcp/                  external tools
-  experimental/         evaluated capabilities without a product-support commitment
+  experimental/         evaluated capabilities
   test-support/         test infrastructure
   util/                 zero-dependency utilities
-python/      Python SDK/runtime (python/README.md)
-native/      @deepseek-ai/node-addon-system source (native/README.md)
+apps/        product applications
+python/      Python SDK/runtime
+native/      @deepseek-ai/node-addon-system source
 benchmarks/  performance gates
-.agents/     Agent workflows/notes
-docs/        Documentation (docs/AGENTS.md)
-scripts/     gates and generators
+snapshots/   recorded-session tests
+.agents/     workflows/notes
+docs/        Documentation
+scripts/     gates/generators
 website/     VitePress documentation projection
 ```
 

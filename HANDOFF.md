@@ -14,7 +14,7 @@ cd DecryptHub-DSH
 pnpm install --frozen-lockfile
 ```
 
-Read [the product design](PRODUCT-DESIGN.md), [the product setup](DECRYPTHUB.md), and [the repository instructions](AGENTS.md). WebDecryptHub is a separate [browser component](https://github.com/decrypthub/WebDecryptHub). Use the component build selected for the desktop version under test, and point `DSH_DESKTOP_WDH_COMPONENT_DIR` at its component directory. The component and Desktop use separate Git histories.
+Read [the product design](PRODUCT-DESIGN.md), [the product setup](DECRYPTHUB.md), and [the repository instructions](AGENTS.md). WebDecryptHub is a separate [browser component](https://github.com/decrypthub/WebDecryptHub). Use the component build selected for the desktop version under test, and point `DSH_WDH_ENTRY` at its entry file. The component and Desktop use separate Git histories.
 
 ## Validate and share a preview
 
