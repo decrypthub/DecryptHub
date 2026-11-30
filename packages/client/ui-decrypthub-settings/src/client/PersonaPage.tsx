@@ -220,7 +220,7 @@ export function PersonaContent({ usePersona, source, onAskAgent, onBack, t }: Pe
                   value={draft}
                   rows={10}
                   placeholder={t('placeholder')}
-                  disabled={!snapshot.loaded || snapshot.failed || busy}
+                  disabled={snapshot.failed || busy}
                   onChange={(event) => { setDraft(event.target.value) }}
                 />
               </label>
@@ -235,12 +235,12 @@ export function PersonaContent({ usePersona, source, onAskAgent, onBack, t }: Pe
                 {error !== '' && <p role="alert" className={css.saveFailure}>{error}</p>}
                 <Button
                   variant="outline"
-                  disabled={!snapshot.loaded || snapshot.failed || busy || !dirty}
+                  disabled={snapshot.failed || busy || !dirty}
                   onClick={() => { setDraft(snapshot.persona); setError('') }}
                 >{t('revert')}</Button>
                 <Button
                   variant="primary"
-                  disabled={!snapshot.loaded || snapshot.failed || busy || !dirty}
+                  disabled={snapshot.failed || busy || !dirty}
                   onClick={() => {
                     setBusy(true)
                     setError('')

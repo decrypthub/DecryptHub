@@ -46,7 +46,7 @@ it('reports the harness home, platform, and Node version', async () => {
   expect(result.value).toMatchObject({
     product: 'DecryptHub',
     home: '/tmp/product-runtime-spec',
-    platform: expect.stringMatching(/^[a-z0-9]+-[a-z0-9]+$/),
-    node: expect.stringMatching(/^\d+\./),
   })
+  expect(result.value).toHaveProperty('platform', expect.stringMatching(/^[a-z0-9]+-[a-z0-9]+$/))
+  expect(result.value).toHaveProperty('node', expect.stringMatching(/^\d+\./))
 })

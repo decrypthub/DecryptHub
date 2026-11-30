@@ -769,7 +769,8 @@ export class DecryptHubComponents extends TypertRemoteService {
     const lifetime = AbortSignal.any([signal, this.lifetime.signal, AbortSignal.timeout(this.config.requestTimeoutMs)])
     const result = await connection.readCapture(selection, lifetime)
     lifetime.throwIfAborted()
-    if (this.wdh.get(sessionId) !== connection || connection.view.status.state !== 'connected') {
+    const current = this.wdh.get(sessionId)
+    if (current !== connection || current.view.status.state !== 'connected') {
       throw new RemoteError('gateway/bad-request', 'The WDH connection changed. Refresh the capture list.', {})
     }
     return result

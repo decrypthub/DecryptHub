@@ -130,7 +130,7 @@ it.skipIf(realWdhEntry === undefined)('reads response and initiating frames thro
   await new Promise<void>(resolve => site.listen(0, '127.0.0.1', resolve))
   onTestFinished(async () => {
     site.closeAllConnections()
-    await new Promise<void>(resolve => site.close(() => resolve()))
+    await new Promise<void>(resolve => site.close(() => { resolve() }))
     await ctx.fiber.dispose()
     await fs.rm(home, { recursive: true, force: true })
   })
@@ -151,9 +151,10 @@ it.skipIf(realWdhEntry === undefined)('reads response and initiating frames thro
     const selection = { generation: list.generation, id: row.id }
     return { selection, detail: await ctx.decrypthubComponents.wdhCaptureDetail(a.id, selection, signal) }
   }
+  const expectedFrames: unknown = expect.arrayContaining([expect.objectContaining({ functionName: 'loadSample' })])
   await expect.poll(readCapture).toMatchObject({ detail: {
     body: { text: 'capture fixture response' },
-    frames: expect.arrayContaining([expect.objectContaining({ functionName: 'loadSample' })]),
+    frames: expectedFrames,
   } })
   const capture = await readCapture()
   if (capture === null) throw new Error('The captured sample disappeared')
@@ -228,7 +229,7 @@ it('exposes newly installed WDH to the next model request in an already open or 
     })),
   }))
   const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
-    const url = String(input)
+    const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
     if (url === feed + 'index.json') return Response.json({ version: 1, components: { wdh: {
       name: filename, version, size: archive.length, sha256: digest(archive),
     } } })
@@ -582,7 +583,8 @@ it.each(['adh', 'idh'] as const)('restores the %s chat target and its read-only 
     const status = await executeToolFixture(reopened.ctx,
       { signal, agent, callId: ToolCallId('restored-status'), name: 'decrypthub_status', arguments: {} })
     expect(status.isError).toBe(false)
-    expect(JSON.parse(String(status.value))).toMatchObject({ target: { name: 'original', state: 'stale' }, scope: 'chat' })
+    if (typeof status.value !== 'string') throw new Error('Status fixture returned a non-text result')
+    expect(JSON.parse(status.value)).toMatchObject({ target: { name: 'original', state: 'stale' }, scope: 'chat' })
     expect(second.seen).toEqual([])
     await expect(checkGuard()).resolves.toMatchObject(component === 'adh'
       ? { isError: true, error: { info: { code: 'CHAT_TARGET_UNAVAILABLE' } } } : denied)

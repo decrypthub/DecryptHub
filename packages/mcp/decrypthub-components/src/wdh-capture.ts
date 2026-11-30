@@ -8,7 +8,7 @@ const reply = z.object({
   content: z.tuple([z.object({ type: z.literal('text'), text: z.string().max(1_000_000) })]),
 })
 const list = z.object({
-  generation: z.string().uuid(),
+  generation: z.uuid(),
   requests: z.array(z.object({
     id: z.string(), url: z.string(), method: z.string(), status: z.union([z.number(), z.string()]),
   })).max(100),

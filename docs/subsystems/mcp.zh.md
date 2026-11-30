@@ -42,7 +42,7 @@ Web 与 Desktop profile 还统一挂载一次 [MCP 服务器管理器](../../pac
 
 客户端是每服务器一个的连接插件，也是 Harness 工具注册表的消费者。它不发布共享的 `ctx.mcp` 服务；管理器为其挂载的宿主全局服务器发布 `ctx.mcpManager`。外部服务器实现 MCP 操作；SDK 拥有协议交换；客户端将发现的工具适配到 Harness 执行过程。
 
-`mcp-resources` 拥有共享资源工具，并在调用方作用域中选择提供方。每个 MCP 客户端通过自己的连接提供资源操作。作用域中的首个提供方启用本地共享工具，移除最后一个提供方时移除这些工具；继承的提供方仍然可见。服务独立于任何单一客户端拥有这些工具注册。只要可见的客户端条目保持激活，连接失败就不会移除共享资源工具。
+`mcp-resources` 拥有共享工具，并在调用方作用域中选择提供方。每个 MCP 客户端通过自己的连接提供操作及协商后的资源可用性。作用域中仍有提供方注册时保留 `mcp_server_status`；仅在提供方报告资源能力时提供三个资源操作工具。断线或连接不支持资源时移除资源工具，不移除状态工具。移除最后一个提供方时移除本地注册；继承的提供方仍然可见。服务独立于任何单一客户端拥有这些注册。
 
 配置的 `serverName` 在注册作用域内标识服务器。同一作用域中的两个条目不能占用相同名称；不同 Agent 作用域可以复用该名称。公开工具名包含配置的服务器名称，因此不同服务器的同名工具仍可区分。注册副作用拥有名称和已发现工具；插件释放时关闭连接并移除其贡献。
 
@@ -85,6 +85,19 @@ type McpResourceRequest =
 ```ts type-equiv
 /** One configured server's resource access, owned by its MCP connection plugin. */
 interface McpResourceProvider {
+  /**
+   * Describe resource availability for the current connection. Providers
+   * without connection negotiation can omit this and advertise resources directly.
+   * @returns The live resource capability or the reason it is unavailable.
+   */
+  availability?(): ResourceAvailability
+  /**
+   * Subscribe to changes in the negotiated resource capability.
+   * @param changed - Refreshes the tools for this provider's scope.
+   * @returns Disposer for this subscription.
+   */
+  onAvailabilityChange?(changed: () => void): () => void
+
   /**
    * Run an operation against one live connection generation. The resource tools
    * dispatch in parallel, so one provider may receive several concurrent requests;

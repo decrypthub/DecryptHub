@@ -1014,6 +1014,87 @@ export interface Config extends CuaConfig {
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-cua-windows -->
 
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-decrypthub-components -->
+<a id="deepseek-aidsh-decrypthub-components"></a>
+
+## `@deepseek-ai/dsh-decrypthub-components`
+
+- `inject`: `settings` · `agents` · `mcpManager` · `subprocess` · `storageDomain`
+- `source`: [`packages/mcp/decrypthub-components/src/index.ts:32`](../packages/mcp/decrypthub-components/src/index.ts)
+
+```ts config-catalog
+/** Deployment-owned directories; no catalog can choose an executable. */
+export interface Config {
+  /** Absolute directory for component versions and activation pointers. */
+  directory: string
+  /** Optional verified WDH CLI included in the application. */
+  bundledWdhEntry: string
+  /** Local Python interpreter used for managed device components. */
+  pythonCommand: string
+  /** Operator-owned release feed origin; empty keeps the code-owned GitHub repositories. */
+  componentFeed: string
+  /** Deadline for release metadata and browser file inspection. */
+  requestTimeoutMs: number
+  /** Deadline for component and browser downloads. */
+  downloadTimeoutMs: number
+  /** Shutdown grace period for browser maintenance processes. */
+  processGraceMs: number
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-decrypthub-components -->
+
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-decrypthub-integrations -->
+<a id="deepseek-aidsh-decrypthub-integrations"></a>
+
+## `@deepseek-ai/dsh-decrypthub-integrations`
+
+- `inject`: `agents` · `tools` · `workingDirectory` · `mcpManager`
+- `refs`: `Volatile` (`@deepseek-ai/cosmokit`)
+- `source`: [`packages/mcp/decrypthub-integrations/src/index.ts:81`](../packages/mcp/decrypthub-integrations/src/index.ts)
+
+```ts config-catalog
+/** Live product connection configuration. */
+export type Config = Volatile<IntegrationConfig>
+
+/** Deployment paths and optional device servers; credentials stay in their owning CLIs. */
+export interface IntegrationConfig {
+  /** Installed browser component and per-Agent profile storage. */
+  wdh: {
+    /** Prepare one client per loaded Agent when WDH is installed. */
+    enabled: boolean
+    /** Absolute entry path in an installed WDH component. */
+    entry: string
+    /** Absolute storage root for isolated Agent browser profiles. */
+    dataDirectory: string
+    /** System browser by default; Cloak requires a separately installed kernel. */
+    browser: 'system' | 'cloak'
+  }
+  /** Optional Android CLI; configuration never installs or roots a device. */
+  adh: DeviceServer
+  /** Optional iOS CLI; credentials remain owned by that CLI. */
+  idh: DeviceServer
+  /** Budget for initial MCP negotiation and tool discovery. */
+  startupTimeoutMs: number
+  /** Budget for confirming transport and process cleanup. */
+  closeTimeoutMs: number
+  /** Maximum duration of an individual MCP tool call. */
+  toolCallTimeoutMs: number
+}
+
+/** Configurable executable for an independently installed device integration. */
+interface DeviceServer {
+  /** Start only after an explicit deployment choice. */
+  enabled: boolean
+  /** Installed CLI executable; no shell expansion is performed. */
+  command: string
+  /** Arguments passed directly to the installed CLI. */
+  args: string[]
+  /** Optional device daemon address, distinct from the local MCP transport. */
+  endpoint: string
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-decrypthub-integrations -->
+
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-deepseek-account -->
 <a id="deepseek-aidsh-deepseek-account"></a>
 
@@ -2602,7 +2683,7 @@ export interface LspLocalServerConfig {
 ## `@deepseek-ai/dsh-mcp-client`
 
 - `inject`: `tools`
-- `source`: [`packages/mcp/mcp-client/src/index.ts:136`](../packages/mcp/mcp-client/src/index.ts)
+- `source`: [`packages/mcp/mcp-client/src/index.ts:155`](../packages/mcp/mcp-client/src/index.ts)
 
 ```ts config-catalog
 /** Configuration for one stdio or Streamable HTTP MCP server. */
@@ -3052,6 +3133,58 @@ export interface Config {
 }
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-plugin-package-inventory-deepseek -->
+
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-product-memory -->
+<a id="deepseek-aidsh-product-memory"></a>
+
+## `@deepseek-ai/dsh-product-memory`
+
+- `inject`: `systemPrompt` · `tools` · `settings`
+- `source`: [`packages/host/product-memory/src/index.ts:44`](../packages/host/product-memory/src/index.ts)
+
+```ts config-catalog
+/** Deployment-varying limits and stored entries. */
+export interface Config {
+  /** Character budget of the injected section; entries beyond it are omitted. */
+  maxSectionChars: number
+  /** Stored entries keyed by id, so one path-addressed edit touches one entry. */
+  entries: Record<string, MemoryEntry>
+}
+
+/** One stored memory entry. */
+export interface MemoryEntry {
+  /** The remembered fact, one sentence. */
+  text: string
+  /** `user` applies across projects; `project` applies to one workspace. */
+  scope: 'user' | 'project'
+  /** Original directory for entries written before workspace ids were stored. */
+  workspace?: string
+  /** Durable workspace identity for a project-scoped entry. */
+  workspaceId?: string
+  /** ISO-8601 creation stamp. */
+  createdAt: string
+  /** ISO-8601 last-write stamp. */
+  updatedAt: string
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-product-memory -->
+
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-product-persona -->
+<a id="deepseek-aidsh-product-persona"></a>
+
+## `@deepseek-ai/dsh-product-persona`
+
+- `inject`: `systemPrompt` · `settings`
+- `source`: [`packages/host/product-persona/src/index.ts:20`](../packages/host/product-persona/src/index.ts)
+
+```ts config-catalog
+/** Role definition the deployment or user maintains. */
+export interface Config {
+  /** Role text prepended to every request. Empty text contributes nothing. */
+  persona: string
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-product-persona -->
 
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-ptc-runtime-node -->
 <a id="deepseek-aidsh-ptc-runtime-node"></a>
@@ -4727,6 +4860,23 @@ export interface Config {
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-tool-present -->
 
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-tool-product-sessions -->
+<a id="deepseek-aidsh-tool-product-sessions"></a>
+
+## `@deepseek-ai/dsh-tool-product-sessions`
+
+- `inject`: `tools` · `sessionQuery`
+- `source`: [`packages/session/tool-product-sessions/src/index.ts:24`](../packages/session/tool-product-sessions/src/index.ts)
+
+```ts config-catalog
+/** Listing limits. */
+export interface Config {
+  /** Maximum sessions returned by one call. */
+  maxSessions: number
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-tool-product-sessions -->
+
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-tool-pwsh -->
 <a id="deepseek-aidsh-tool-pwsh"></a>
 
@@ -4838,6 +4988,23 @@ export interface Config {
 }
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-tool-skill -->
+
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-tool-skill-manage -->
+<a id="deepseek-aidsh-tool-skill-manage"></a>
+
+## `@deepseek-ai/dsh-tool-skill-manage`
+
+- `inject`: `tools`
+- `source`: [`packages/skill/tool-skill-manage/src/index.ts:20`](../packages/skill/tool-skill-manage/src/index.ts)
+
+```ts config-catalog
+/** Where authored skills live. */
+export interface Config {
+  /** Absolute directory holding one `<name>/SKILL.md` bundle per skill. */
+  directory: string
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-tool-skill-manage -->
 
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-tool-str-replace-editor -->
 <a id="deepseek-aidsh-tool-str-replace-editor"></a>
@@ -5414,6 +5581,7 @@ These load from a `cordis.yml` entry with no `config:` block; they declare no co
 | `@deepseek-ai/dsh-client-ui-agent-team` | — | [`packages/client/ui-agent-team/src/index.ts`](../packages/client/ui-agent-team/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-approval` | — | [`packages/client/ui-approval/src/index.ts`](../packages/client/ui-approval/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-attachment` | — | [`packages/client/ui-attachment/src/index.ts`](../packages/client/ui-attachment/src/index.ts) |
+| `@deepseek-ai/dsh-client-ui-brand-decrypthub` | — | [`packages/client/ui-brand-decrypthub/src/index.ts`](../packages/client/ui-brand-decrypthub/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-brand-official` | — | [`packages/client/ui-brand-official/src/index.ts`](../packages/client/ui-brand-official/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-chat` | — | [`packages/client/ui-chat/src/index.ts`](../packages/client/ui-chat/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-commands` | — | [`packages/client/ui-commands/src/index.ts`](../packages/client/ui-commands/src/index.ts) |
@@ -5421,6 +5589,7 @@ These load from a `cordis.yml` entry with no `config:` block; they declare no co
 | `@deepseek-ai/dsh-client-ui-conversation` | — | [`packages/client/ui-conversation/src/index.ts`](../packages/client/ui-conversation/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-cordis` | — | [`packages/extensions/ui-cordis/src/index.ts`](../packages/extensions/ui-cordis/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-creation-recommendations` | — | [`packages/experimental/client-ui-creation-recommendations/src/index.ts`](../packages/experimental/client-ui-creation-recommendations/src/index.ts) |
+| `@deepseek-ai/dsh-client-ui-decrypthub-settings` | — | [`packages/client/ui-decrypthub-settings/src/index.ts`](../packages/client/ui-decrypthub-settings/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-deliverables` | `connection` · `sessionQuery` · `sessionController` · `workspaceFiles` · `fs` · `sandboxPolicy` · `workspaceChanges` | [`packages/client/ui-deliverables/src/index.ts`](../packages/client/ui-deliverables/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-directory-picker-browse` | — | [`packages/client/ui-directory-picker-browse/src/index.ts`](../packages/client/ui-directory-picker-browse/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-directory-picker-native` | — | [`packages/client/ui-directory-picker-native/src/index.ts`](../packages/client/ui-directory-picker-native/src/index.ts) |
@@ -5431,6 +5600,7 @@ These load from a `cordis.yml` entry with no `config:` block; they declare no co
 | `@deepseek-ai/dsh-client-ui-input-trigger` | — | [`packages/client/ui-input-trigger/src/index.ts`](../packages/client/ui-input-trigger/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-jobs` | — | [`packages/client/ui-jobs/src/index.ts`](../packages/client/ui-jobs/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-layout` | — | [`packages/client/ui-layout/src/index.ts`](../packages/client/ui-layout/src/index.ts) |
+| `@deepseek-ai/dsh-client-ui-mcp` | — | [`packages/client/ui-mcp/src/index.ts`](../packages/client/ui-mcp/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-message-feedback` | — | [`packages/client/ui-message-feedback/src/index.ts`](../packages/client/ui-message-feedback/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-model-selection` | — | [`packages/client/ui-model-selection/src/index.ts`](../packages/client/ui-model-selection/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-open-in-app` | — | [`packages/client/ui-open-in-app/src/index.ts`](../packages/client/ui-open-in-app/src/index.ts) |
@@ -5447,6 +5617,7 @@ These load from a `cordis.yml` entry with no `config:` block; they declare no co
 | `@deepseek-ai/dsh-client-ui-session-status` | `remoteAccess` · `sessions` · `sessionPersistence` · `typert` | [`packages/client/ui-session-status/src/index.ts`](../packages/client/ui-session-status/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-settings` | — | [`packages/client/ui-settings/src/index.ts`](../packages/client/ui-settings/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-settings-agent-loop` | — | [`packages/client/ui-settings-agent-loop/src/index.ts`](../packages/client/ui-settings-agent-loop/src/index.ts) |
+| `@deepseek-ai/dsh-client-ui-settings-decrypthub-account` | — | [`packages/client/ui-settings-decrypthub-account/src/index.ts`](../packages/client/ui-settings-decrypthub-account/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-settings-general` | — | [`packages/client/ui-settings-general/src/index.ts`](../packages/client/ui-settings-general/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-settings-session-log` | — | [`packages/client/ui-settings-session-log/src/index.ts`](../packages/client/ui-settings-session-log/src/index.ts) |
 | `@deepseek-ai/dsh-client-ui-settings-shell` | — | [`packages/client/ui-settings-shell/src/index.ts`](../packages/client/ui-settings-shell/src/index.ts) |
@@ -5498,6 +5669,7 @@ These load from a `cordis.yml` entry with no `config:` block; they declare no co
 | `@deepseek-ai/dsh-message-quotes` | — | [`packages/session/message-quotes/src/index.ts`](../packages/session/message-quotes/src/index.ts) |
 | `@deepseek-ai/dsh-otel` | — | [`packages/telemetry/otel/src/index.ts`](../packages/telemetry/otel/src/index.ts) |
 | `@deepseek-ai/dsh-plugin-recommendations` | `pluginManager` · `agents` · `skills` · `actionCards` | [`packages/experimental/plugin-recommendations/src/index.ts`](../packages/experimental/plugin-recommendations/src/index.ts) |
+| `@deepseek-ai/dsh-product-runtime` | `tools` | [`packages/host/product-runtime/src/index.ts`](../packages/host/product-runtime/src/index.ts) |
 | `@deepseek-ai/dsh-sandbox-ssh` | `ssh` | [`packages/ssh/sandbox-ssh/src/index.ts`](../packages/ssh/sandbox-ssh/src/index.ts) |
 | `@deepseek-ai/dsh-session` | — | [`packages/core/session/src/index.ts`](../packages/core/session/src/index.ts) |
 | `@deepseek-ai/dsh-session-checkpoint-policy` | `llm` · `sessionPersistence` · `sessions` · `tools` | [`packages/session/session-checkpoint-policy/src/index.ts`](../packages/session/session-checkpoint-policy/src/index.ts) |
@@ -5593,6 +5765,8 @@ Imported as libraries by other packages; a `cordis.yml` cannot load them.
 | `@deepseek-ai/dsh-llm-deepseek` | — | [`packages/llm/llm-deepseek/src/index.ts`](../packages/llm/llm-deepseek/src/index.ts) |
 | `@deepseek-ai/dsh-llm-mock-server` | — | [`packages/test-support/llm-mock-server/src/index.ts`](../packages/test-support/llm-mock-server/src/index.ts) |
 | `@deepseek-ai/dsh-loader-smoke` | — | [`packages/test-support/loader-smoke/src/index.ts`](../packages/test-support/loader-smoke/src/index.ts) |
+| `@deepseek-ai/dsh-mcp-bundle` | — | [`packages/bundle/mcp-bundle/src/index.ts`](../packages/bundle/mcp-bundle/src/index.ts) |
+| `@deepseek-ai/dsh-memory-bundle` | — | [`packages/bundle/memory-bundle/src/index.ts`](../packages/bundle/memory-bundle/src/index.ts) |
 | `@deepseek-ai/dsh-native-command` | — | [`packages/util/native-command/src/index.ts`](../packages/util/native-command/src/index.ts) |
 | `@deepseek-ai/dsh-official-bundles` | — | [`packages/util/official-bundles/src/index.ts`](../packages/util/official-bundles/src/index.ts) |
 | `@deepseek-ai/dsh-output-retention` | — | [`packages/util/output-retention/src/index.ts`](../packages/util/output-retention/src/index.ts) |

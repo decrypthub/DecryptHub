@@ -179,16 +179,16 @@ export class McpResourceRuntime extends Service {
           render: (_args, value) => [{ type: 'text', text: JSON.stringify(value) }],
         },
         isConcurrencySafe: () => true,
-        execute: async ({ server }, exec) => {
+        execute: ({ server }, exec) => {
           const availability = this.provider(server, exec).availability?.() ?? 'resources'
-          return {
+          return Promise.resolve({
             server,
             connected: availability !== 'disconnected',
             resources: availability === 'resources',
             ...availability === 'disconnected' ? {
               message: 'MCP server is disconnected. No lookup was run, and no data was returned. Report the disconnection now and stop until the server is reconnected.',
             } : {},
-          }
+          })
         },
       }))
     }.bind(this), 'mcpResources.toolScope')

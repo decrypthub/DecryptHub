@@ -49,7 +49,7 @@ async function fixture(describe?: PersonaOperations['describe']): Promise<{ runt
 it('shows the stored role text and saves an edit', async () => {
   const { runtime, write } = await fixture()
   const { view } = runtime.renderSlot('settings.section', { close: vi.fn() })
-  await waitFor(() => { expect((view.getByPlaceholderText(personaZh.placeholder) as HTMLTextAreaElement).value).toBe('你是分析助手。') })
+  await waitFor(() => { expect(view.getByPlaceholderText<HTMLTextAreaElement>(personaZh.placeholder).value).toBe('你是分析助手。') })
   const field = view.getByPlaceholderText(personaZh.placeholder) as HTMLTextAreaElement
   fireEvent.change(field, { target: { value: '你是逆向分析专家。' } })
   fireEvent.click(view.getByRole('button', { name: personaZh.save }))
@@ -71,6 +71,6 @@ it('prevents editing after a load failure and enables it after retry', async () 
   expect(view.getByRole('button', { name: personaZh.save }).hasAttribute('disabled')).toBe(true)
   expect(write).not.toHaveBeenCalled()
   fireEvent.click(view.getByRole('button', { name: personaZh.retry }))
-  await waitFor(() => { expect((view.getByPlaceholderText(personaZh.placeholder) as HTMLTextAreaElement).value).toBe('你是分析助手。') })
+  await waitFor(() => { expect(view.getByPlaceholderText<HTMLTextAreaElement>(personaZh.placeholder).value).toBe('你是分析助手。') })
   expect(view.getByPlaceholderText(personaZh.placeholder).hasAttribute('disabled')).toBe(false)
 })

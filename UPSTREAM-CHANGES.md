@@ -6,7 +6,7 @@ This reference owns the reasons for product patches and their retirement conditi
 
 ## Upstream baseline
 
-- The current source includes upstream master’s rc.5 back-sync merge, PR #8736 (`2e39e70496`, declaring `0.2.2-rc.5`, with the rc.5 tag `9c2670d3bc` as ancestor). Earlier bases were the rc.3 merge PR #8422 and the rc.1 merge PR #7873. The 0.2.3 alpha line and newer master are intentionally not followed in this round.
+- The current source includes upstream master’s rc.5 back-sync merge, PR #8736 (declaring `0.2.2-rc.5`, with `dsh-v0.2.2-rc.5` as ancestor). Earlier bases were the rc.3 merge PR #8422 and the rc.1 merge PR #7873. The 0.2.3 alpha line and newer master are intentionally not followed in this round.
 - The product mainline is `main`, renamed from `feat/dsh-rc1` on 2026-11-21. The branch name does not pin the engine version. The old Tauri history is not merged.
 - `packages/core/` and `vendor/` match rc.5 exactly. No product Agent loop, Session format, storage engine or Cordis modification is retained. Recorded Session fixtures follow upstream, except `plugin-manager-mcp`, which keeps the product difference: a server without the resources capability no longer contributes the three resource tools and exposes `mcp_server_status` instead.
 
@@ -89,6 +89,6 @@ The documentation-site build rejects upstream’s `es2024` compiler target in it
 The current local delta is reproducible against the reviewed upstream merge:
 
 ```sh
-git diff --stat 2e39e70496aa02986ca6a820c5d497e816b69d7e HEAD
-git diff --name-status --diff-filter=M 2e39e70496aa02986ca6a820c5d497e816b69d7e HEAD
+git diff --stat "upstream/master^{/^Merge pull request #8736 }" HEAD
+git diff --name-status --diff-filter=M "upstream/master^{/^Merge pull request #8736 }" HEAD
 ```

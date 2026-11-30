@@ -1,5 +1,5 @@
 /** One product surface: title + MCP|Skills tabs; MCP stacks official above custom. */
-import { useId, useState, useSyncExternalStore } from 'react'
+import { useId, useMemo, useState, useSyncExternalStore } from 'react'
 import {
   Button, IconChevronDownOutlineRegular, IconDownloadOutlineRegular, IconEditOutlineRegular,
   IconPlusOutlineRegular, IconSkillOutlineRegular, Menu, MenuItemButton,
@@ -93,9 +93,13 @@ function SkillsMcpContent({
   const [menuOpen, setMenuOpen] = useState(false)
   const [mcpRequest, setMcpRequest] = useState<McpToolbarRequest>()
   const writable = useMcp(value => value.writable && !value.busy)
+  const catalog = useMemo(() => ({
+    subscribe: skillCatalog === undefined ? noopSubscribe : skillCatalog.subscribe.bind(skillCatalog),
+    getSnapshot: skillCatalog === undefined ? emptySkills : skillCatalog.getSnapshot.bind(skillCatalog),
+  }), [skillCatalog])
   const skills = useSyncExternalStore(
-    skillCatalog?.subscribe ?? noopSubscribe,
-    skillCatalog?.getSnapshot ?? emptySkills,
+    catalog.subscribe,
+    catalog.getSnapshot,
     () => EMPTY_SKILLS,
   )
   const id = useId()

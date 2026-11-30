@@ -87,9 +87,10 @@ it('preserves workspace ownership when the user edits a project entry', async ()
   fireEvent.click(await view.findByRole('button', { name: '项目约定' }))
   fireEvent.change(view.getByRole('textbox', { name: zh['detail.textLabel'] }), { target: { value: '新项目约定' } })
   fireEvent.click(view.getByRole('button', { name: zh['detail.save'] }))
-  await waitFor(() => { expect(write).toHaveBeenCalledWith([expect.objectContaining({
-    path: ['entries', 'b'], value: expect.objectContaining({ text: '新项目约定', workspaceId: 'workspace-b', scope: 'project' }),
-  })], namespace.revision) })
+  await waitFor(() => { expect(write).toHaveBeenCalledTimes(1) })
+  expect(write.mock.calls[0]).toMatchObject([[{
+    path: ['entries', 'b'], value: { text: '新项目约定', workspaceId: 'workspace-b', scope: 'project' },
+  }], namespace.revision])
 })
 
 it('opens a row for viewing and removes it through the unset path op', async () => {

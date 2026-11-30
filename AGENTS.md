@@ -1,6 +1,6 @@
 # AGENTS.md
 
-DecryptHub. **Lookups/changes: [index](docs/README.md) first; [update-workflow](docs/cookbook/documentation-first.md) afterward.** [Product](PRODUCT-DESIGN.md); [architecture](docs/architecture.md) before packages; [rules](docs/AGENTS.md) before docs; [handoff](HANDOFF.md)/[中文](HANDOFF.zh.md).
+**Lookups/changes: [index](docs/README.md) first; [update-workflow](docs/cookbook/documentation-first.md) afterward.** [Product](PRODUCT-DESIGN.md); [architecture](docs/architecture.md) before packages; [rules](docs/AGENTS.md) before docs; [handoff](HANDOFF.md)/[中文](HANDOFF.zh.md).
 
 ## Pre-stable APIs and released Session data
 

@@ -36,13 +36,13 @@ export function apply(ctx: Context): void {
         text: `${value.product} · ${value.platform} · node ${value.node}\nDSH_HOME=${value.home}`,
       }],
     },
-    async execute() {
-      return {
+    execute() {
+      return Promise.resolve({
         product: process.env.DSH_PRODUCT_NAME ?? 'DecryptHub',
         home: process.env.DSH_HOME ?? '(unset)',
         platform: `${process.platform}-${process.arch}`,
         node: process.versions.node,
-      }
+      })
     },
   }))
 }

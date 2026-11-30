@@ -42,7 +42,7 @@ Protocol negotiation follows the SDK's supported revisions; there is no product 
 
 The client is a per-server connection plugin and a consumer of the harness tool registry. It does not publish a shared `ctx.mcp` service; the manager publishes `ctx.mcpManager` for the Host-global servers it mounts. The external server implements MCP operations; the SDK owns protocol exchange; the client adapts discovered tools to harness execution.
 
-`mcp-resources` owns the shared resource tools and selects providers in the caller's scope. Each MCP client supplies resource operations through its own connection. The first provider in a scope enables the local shared tools, and removing the last removes them; inherited providers remain visible. The service owns these tool registrations independently of any one client. Connection failures do not remove shared resource tools while a visible client entry remains active.
+`mcp-resources` owns shared tools and selects providers in the caller's scope. Each MCP client supplies operations and negotiated resource availability through its connection. A scope retains `mcp_server_status` while a provider is registered; the three resource-operation tools are present only while a provider reports resources. Disconnection or a connection without resources removes those resource tools, not the status tool. Removing the last provider removes the local registrations; inherited providers remain visible. The service owns these registrations independently of any one client.
 
 Configured `serverName` identifies a server in its registration scope. Two entries in that scope cannot reserve the same name; separate Agent scopes can reuse it. Public tool names include the configured server name, so equally named tools from different servers remain distinct. Registration effects own names and discovered tools; plugin disposal closes the connection and removes its contributions.
 
@@ -85,6 +85,19 @@ type McpResourceRequest =
 ```ts type-equiv
 /** One configured server's resource access, owned by its MCP connection plugin. */
 interface McpResourceProvider {
+  /**
+   * Describe resource availability for the current connection. Providers
+   * without connection negotiation can omit this and advertise resources directly.
+   * @returns The live resource capability or the reason it is unavailable.
+   */
+  availability?(): ResourceAvailability
+  /**
+   * Subscribe to changes in the negotiated resource capability.
+   * @param changed - Refreshes the tools for this provider's scope.
+   * @returns Disposer for this subscription.
+   */
+  onAvailabilityChange?(changed: () => void): () => void
+
   /**
    * Run an operation against one live connection generation. The resource tools
    * dispatch in parallel, so one provider may receive several concurrent requests;

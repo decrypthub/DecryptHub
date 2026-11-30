@@ -6,7 +6,7 @@
 
 ## 上游基线
 
-- 当前源码包含上游 master 的 rc.5 回同步合并 PR #8736（`2e39e70496`，声明版本 `0.2.2-rc.5`，以 rc.5 tag `9c2670d3bc` 为祖先）。此前基线依次为 rc.3 合并 PR #8422、rc.1 合并 PR #7873；本轮未跟进 0.2.3 alpha / 更新的 master。
+- 当前源码包含上游 master 的 rc.5 回同步合并 PR #8736（声明版本 `0.2.2-rc.5`，以 `dsh-v0.2.2-rc.5` 为祖先）。此前基线依次为 rc.3 合并 PR #8422、rc.1 合并 PR #7873；本轮未跟进 0.2.3 alpha / 更新的 master。
 - 产品主线是 `main`（2026-11-21 由 `feat/dsh-rc1` 改名）。分支名称不限制引擎版本。未合并旧 Tauri 历史。
 - `packages/core/`、`vendor/` 与 rc.5 完全一致。不保留产品侧 Agent 循环、会话格式、存储引擎或 Cordis 修改。录制会话夹具随上游刷新，仅 `plugin-manager-mcp` 保留产品差异：无资源能力的服务器不再出现资源三件套工具，改发 `mcp_server_status`。
 
@@ -89,6 +89,6 @@ Windows 上 `deepseek-messages-input-history` 录制回放能够生成持久化�
 可通过以下命令复算相对已审查上游合并点的本地差异：
 
 ```sh
-git diff --stat 2e39e70496aa02986ca6a820c5d497e816b69d7e HEAD
-git diff --name-status --diff-filter=M 2e39e70496aa02986ca6a820c5d497e816b69d7e HEAD
+git diff --stat "upstream/master^{/^Merge pull request #8736 }" HEAD
+git diff --name-status --diff-filter=M "upstream/master^{/^Merge pull request #8736 }" HEAD
 ```
