@@ -193,3 +193,7 @@ Docs accompany every code change: update affected README and JSDoc contracts tog
 ## Vendoring policy
 
 `vendor/` packages are pinned source copies (manifest with upstream SHAs in [vendor/README.md](vendor/README.md)). Update via the sync procedure there; re-apply or retire the logged local modifications; rerun `pnpm run test && pnpm run build`.
+
+## Repository memory (read first)
+
+When working in this workspace (`X:/Project/github/DecryptHub-all`), read the repository-root `MEMORY.md` before starting work. It is a local pointer to the workspace memory ledger `memory/repos/desktop/MEMORY.md`; write repository-scoped conclusions back to that ledger. Memory rules: workspace `.cursor/rules/agent-learning.mdc`.
