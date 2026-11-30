@@ -336,6 +336,7 @@ export const LINK_MAP: Readonly<Record<string, string>> = {
   ChatTargetView: 'mcp.md',
   ComponentId: 'mcp.md',
   ComponentsSnapshot: 'mcp.md',
+  ProductInstruction: 'mcp.md',
   ComponentRuntime: 'mcp.md',
   BrowserKernelView: 'mcp.md',
   WdhCaptureReader: 'mcp.md',

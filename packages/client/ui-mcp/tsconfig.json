@@ -76,6 +76,9 @@
     },
     {
       "path": "../ui-user-questions"
+    },
+    {
+      "path": "../../host/plugin-inventory"
     }
   ]
 }

@@ -9,7 +9,7 @@ kind: "package-bundle"
 
 ## 概述
 
-DecryptHub 在默认 Web 与 Desktop profile 中随附本组合包，因此技能管理与 MCP 配置无需另行安装即可使用。它在插件页以官方内置项出现。关闭后会从 profile 中撤下技能工具与「技能与 MCP」管理页。
+DecryptHub 在默认 Web 与 Desktop profile 中随附本组合包，因此技能管理与 MCP 配置无需另行安装即可使用。它在插件页以官方内置项出现。关闭后会从 profile 中撤下技能工具、技能与 MCP 两个页签及独立 DecryptHub 产品面板。
 
 ## 目录
 
@@ -24,7 +24,7 @@ DecryptHub 在默认 Web 与 Desktop profile 中随附本组合包，因此技�
 <a id="use-this-package"></a>
 ## Use this package
 
-打开 **插件**，在官方列表中找到 **技能与 MCP**。Web 与 Desktop profile 默认启用。在侧栏「技能与 MCP」页管理自定义服务器、官方组件与技能清单。仅在需要让这些产品面离开 profile 时关闭本组合包。
+打开 **插件**，在官方列表中找到 **技能与 MCP**。Web 与 Desktop profile 默认启用。「技能与 MCP」保留自定义服务和技能两个页签，独立的 **DecryptHub** 产品扩展入口列出官方 WDH / ADH / IDH 组件，并提供只读内置说明与插件信息。仅在需要让这些产品页离开 profile 时关闭本组合包，无需迁移配置。
 
 -----
 

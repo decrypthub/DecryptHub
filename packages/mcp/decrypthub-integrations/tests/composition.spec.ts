@@ -399,6 +399,35 @@ it('exposes and persists official connection choices and permits only the owner 
   const namespace = ctx.settings.describe().find(row => row.ns === 'decrypthub-integrations')
   expect(namespace, JSON.stringify(ctx.configEditor.entries().map(entry => ({ id: entry.options.id, state: entry.fiber?.state }))) + ' subprocess=' + String(ctx.get('subprocess') !== undefined)).toBeDefined()
   const owner = caller(ctx, { kind: 'owner' })
+  const settingsValues = () => ctx.settings.describe({ redactSecrets: true })
+    .map(({ ns, revision, value, base, user }) => ({ ns, revision, value, base, user }))
+  const beforeInformation = settingsValues()
+  const instructionView = await owner.decrypthubComponents.information()
+  expect(settingsValues()).toEqual(beforeInformation)
+  expect(instructionView).toMatchInlineSnapshot(`
+    [
+      {
+        "body": "You are an AI agent powered by DeepSeek Harness.",
+        "name": "harness:identity",
+        "source": "systemPrompt / harness:identity",
+        "state": "active",
+      },
+      {
+        "body": "",
+        "name": "deployment:persona-prefix",
+        "source": "systemPrompt / deployment:persona-prefix",
+        "state": "empty",
+      },
+      {
+        "body": "",
+        "name": "deployment:persona-suffix",
+        "source": "systemPrompt / deployment:persona-suffix",
+        "state": "empty",
+      },
+    ]
+  `)
+  expect(instructionView.find(row => row.name === 'harness:identity')).toMatchObject({ state: 'active' })
+  await expect(caller(ctx, { kind: 'test-component-guest' }).decrypthubComponents.information()).rejects.toThrow('owner')
   const initial = await owner.decrypthubComponents.snapshot()
   expect(initial.configuration?.wdh.enabled).toBe(false)
   const status = await executeToolFixture(ctx, { signal: new AbortController().signal,

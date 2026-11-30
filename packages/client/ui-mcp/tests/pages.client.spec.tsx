@@ -239,7 +239,7 @@ it.each([true, false])('reports actual WDH connectivity (live: %s)', async (live
   expect(view.queryByText(live ? '0.1.1' : '25 个工具可用')).toBeNull()
 })
 
-it('keeps MCP|Skills pills with official above custom on the MCP tab', async () => {
+it('keeps both MCP|Skills tabs without mounting official components', async () => {
   const r = await runtime(), mcp = mcpSource()
   const state: ComponentsState = { busy: false, failed: false, connectionFailed: false, connections: [], value: {
     components: [
@@ -265,8 +265,8 @@ it('keeps MCP|Skills pills with official above custom on the MCP tab', async () 
   expect(view.getByRole('heading', { name: '技能与 MCP' })).toBeTruthy()
   expect(view.getByRole('tab', { name: 'MCP' }).getAttribute('aria-selected')).toBe('true')
   expect(view.queryByRole('tab', { name: '官方组件' })).toBeNull()
-  await waitFor(() => { expect(view.getByRole('button', { name: 'WDH · 浏览器分析 · 打开设置' })).toBeTruthy() })
-  expect(view.getAllByRole('switch')[0]!.getAttribute('aria-checked')).toBe('false')
+  expect(view.queryByRole('button', { name: 'WDH · 浏览器分析 · 打开设置' })).toBeNull()
+  expect(view.queryByRole('switch')).toBeNull()
   expect(view.getByRole('button', { name: '添加 MCP' })).toBeTruthy()
   expect(view.queryByRole('button', { name: '添加服务' })).toBeNull()
   fireEvent.click(view.getByRole('tab', { name: '技能' }))

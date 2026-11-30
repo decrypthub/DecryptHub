@@ -35,6 +35,8 @@ Web 与 Desktop profile 还统一挂载一次 [MCP 服务器管理器](../../pac
 
 协议协商遵循 SDK 支持的修订版；产品没有强制指定协议修订版的设置。[配置目录](../config-catalog.zh.md#deepseek-aidsh-mcp-client) 列出客户端接受的字段和默认值。
 
+DecryptHub [组件服务](../../packages/mcp/decrypthub-components/README.zh.md)还返回只读 [`ProductInstruction`](../../packages/mcp/decrypthub-components/src/types.ts)：`name` 标识内置全局片段，`source` 标识注册来源，`body` 是插值前正文，`state` 区分已贡献、正文为空与片段不存在。记录仅供所有者查看，不表示某次对话的最终提示词，不包含运行时上下文、记忆或变量值。
+
 -----
 
 <a id="responsibilities-and-scope"></a>
@@ -145,6 +147,13 @@ Generated from source by `scripts/gen-cordis-catalog.ts` (verified fresh by `pnp
 One owner of official installations; the MCP client remains the transport owner.
 
 ```ts cordis-catalog
+/**
+ * Read built-in global instruction templates for the Host owner's read-only page.
+ * No Session is assembled, and runtime contexts and variable values are omitted.
+ * @returns actual built-in templates and their global contribution state; empty without a prompt provider.
+ */
+@Remote async information(): Promise<ProductInstruction[]>
+
 /** Describe official Harness data that can be copied into this product home.
  * @param source - harness home; empty uses `~/.dsh`.
  * @returns counts and a planning duration for each category.

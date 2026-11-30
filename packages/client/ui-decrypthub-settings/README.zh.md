@@ -46,7 +46,7 @@ kind: "package-reference"
 <a id="known-limitations-and-deferred-work"></a>
 
 - **角色只有一个全局值** — 角色分区编辑的是部署级定义，不是按会话的 persona。
-- **尚无系统记忆查看器** — 只读的产品与插件环境说明仍待独立界面。
+- **只读产品信息使用独立入口** — 从 [DecryptHub 产品扩展](../ui-mcp/README.zh.md)查看内置说明模板与已观测插件生命周期信息，不是某次对话的最终提示词。
 - **新建条目只能是跨项目** — 页面没有可绑定的工作区，因此新建时 project 作用域被禁用；工作区记忆由智能体在对话中写入。
 
 <a id="dev-note"></a>

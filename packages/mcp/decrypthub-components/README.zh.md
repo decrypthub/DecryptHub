@@ -35,6 +35,8 @@ DecryptHub Web 组合以绝对组件目录挂载此服务，仅 Host 所有者�
 <a id="understand-the-implementation"></a>
 ## 理解实现
 
+仅所有者可用的 `information()` 读取接口从当前全局 `systemPrompt` 组装取得 `ProductInstruction`：内置片段名称、来源、真实模板正文及 `active`、`empty`、`unavailable` 贡献状态。只开放 `harness:identity`、`deployment:persona-prefix` 和 `deployment:persona-suffix`，不返回变量值、运行时上下文、产品记忆或可编辑角色。缺少提示词服务时返回空列表，组装失败仍作为失败返回。读取不创建会话、不修改配置、不执行工具，也不请求模型。
+
 连接生命周期由 DSH MCP 客户端管理，配置通过 Settings 服务检查版本。界面仅展示观测到的事实；取消、卸载和重新连接会释放对应订阅或进程。
 
 所有者可以在聊天中从已配置设备选择在线的 Android 或 iOS App。Host 通过已配置的存储域按会话 ID 保存选定地址和原进程身份。保存或清除选择的结果会随重启保留。读取状态时核对原进程。服务不可达时保留未核验的选择，进程变化时需要重新选择。

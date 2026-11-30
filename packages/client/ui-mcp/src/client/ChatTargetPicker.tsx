@@ -128,8 +128,8 @@ function ChatTargetControl({ sessionId, useSession, useComponents, readTarget, d
             setSelected('')
             setComponent(event.target.value === 'idh' ? 'idh' : 'adh')
           }}>
-            <option value="adh" disabled={!configured.includes('adh')}>Android · ADH</option>
-            <option value="idh" disabled={!configured.includes('idh')}>iOS · IDH</option>
+            <option value="adh" disabled={!configured.includes('adh')}>{t('target.platformAdh')}</option>
+            <option value="idh" disabled={!configured.includes('idh')}>{t('target.platformIdh')}</option>
           </select>
         </label>
         <label>
@@ -139,7 +139,7 @@ function ChatTargetControl({ sessionId, useSession, useComponents, readTarget, d
             <option value="">{t(loading ? 'loading' : rows.length === 0 ? 'target.empty' : 'target.choose')}</option>
             {rows.map(({ choice: row, name }, index) =>
               <option key={JSON.stringify([row.endpoint, row.id, row.pid])} value={index}>
-                {`${name} · ${row.endpoint} · PID ${row.pid}`}
+                {t('target.appOption', { name, endpoint: row.endpoint, pid: row.pid })}
               </option>)}
           </select>
         </label>

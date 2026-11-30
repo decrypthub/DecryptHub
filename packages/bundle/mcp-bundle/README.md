@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-DecryptHub ships this bundle in the default Web and Desktop profiles so skill management and MCP configuration stay available without a separate install. It appears on the Plugins page as a built-in official entry. Switching it off removes the skill tools and the Skills and MCP management page from the profile.
+DecryptHub ships this bundle in the default Web and Desktop profiles so skill management and MCP configuration stay available without a separate install. It appears on the Plugins page as a built-in official entry. Switching it off removes the skill tools, Skills and MCP tabs, and the independent DecryptHub product panel from the profile.
 
 ## Table of Contents
 
@@ -24,7 +24,7 @@ DecryptHub ships this bundle in the default Web and Desktop profiles so skill ma
 <a id="use-this-package"></a>
 ## Use this package
 
-Open **Plugins** and find **Skills and MCP** in the official list. It starts enabled with the Web and Desktop profiles. Use the Skills and MCP sidebar page for custom servers, official components, and skill inventory. Switch the bundle off only when those product surfaces should leave the profile.
+Open **Plugins** and find **Skills and MCP** in the official list. It starts enabled with the Web and Desktop profiles. Skills and MCP retains its custom-server and skill tabs. The separate **DecryptHub** product-extension entry lists official WDH / ADH / IDH components and opens read-only built-in instructions and plugin information. Switch the bundle off only when those product pages should leave the profile; no configuration migration is required.
 
 -----
 

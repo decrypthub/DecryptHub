@@ -35,6 +35,8 @@ The capture panel reads only the connection already owned by its chat. A capture
 <a id="understand-the-implementation"></a>
 ## Understand the implementation
 
+The owner-only `information()` read returns `ProductInstruction` records from the current global `systemPrompt` assembly: built-in section name, source, actual template body, and `active`, `empty`, or `unavailable` contribution state. Only `harness:identity`, `deployment:persona-prefix`, and `deployment:persona-suffix` are exposed. Variable values, runtime contexts, product memory and the editable role are excluded. Without a prompt provider the result is empty; assembly failures remain failures. This read does not create a Session, change configuration, execute a tool or contact a model.
+
 DSH MCP clients own connection lifetimes and Settings checks write revisions. Presentation uses observed facts. Cancellation, disposal and reconnect release the corresponding subscriptions or processes.
 
 The owner can select an online Android or iOS app from a configured device in the chat. The Host stores the selected address and original process identity by session ID through the configured storage domain. Saving or clearing a selection survives a restart. Status reads verify the original process. An unreachable service leaves the selection unverified, and a changed process requires reselection.

@@ -224,6 +224,7 @@ export const VIEWER_ENDPOINT_CLASSES = {
   'decrypthubComponents/configure': 'owner-only', // owner official component management
   'decrypthubComponents/importPreview': 'owner-only', // owner copies Harness home data into this product
   'decrypthubComponents/importRun': 'owner-only', // owner copies Harness home data into this product
+  'decrypthubComponents/information': 'owner-only', // owner reads built-in global instructions
   'decrypthubComponents/inspectTargets': 'owner-only', // owner queries configured device services
   'decrypthubComponents/inspectBrowser': 'owner-only', // owner official component management
   'decrypthubComponents/installComponent': 'owner-only', // owner official component management

@@ -146,7 +146,7 @@ function componentToolCount(state: ComponentsState, snapshot: McpSnapshot, id: C
  * @returns horizontal status rows that open a configuration dialog.
  */
 export function ComponentsPage({ useComponents, useMcp, source, mcp, t, embedded = false }: ComponentsPageProps & {
-  /** Drop the page title when this list sits under the Skills & MCP heading. */
+  /** Use a section heading inside a product page. */
   embedded?: boolean
 }) {
   const state = useComponents(value => value)
@@ -555,7 +555,7 @@ function ComponentEditor({
               {inventory.error !== null ? t('official.targetsFailed') : <>
                 {t('official.onlineTargets', { count: String(inventory.targets.filter(target => target.online).length) })}
                 <ul>{inventory.targets.filter(target => target.online).map(target => <li key={`${target.endpoint}:${target.id}`}>
-                  {target.name} · <code>{target.id}</code>{target.pid == null ? '' : ` · PID ${String(target.pid)}`}
+                  {t('official.targetLead', { name: target.name })}<code>{target.id}</code>{target.pid == null ? '' : t('official.targetPid', { pid: String(target.pid) })}
                 </li>)}</ul>
               </>}
               <small>{t('official.observedAt', { time: new Date(inventory.checkedAt).toLocaleTimeString() })}</small>

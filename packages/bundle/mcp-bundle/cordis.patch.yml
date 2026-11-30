@@ -1,4 +1,4 @@
-# Skill management tools and the fused Skills / MCP management page.
+# Skill tools, Skills / MCP tabs, and the independent DecryptHub product panel.
 - insert:
     - id: tool-skill-manage
       name: '@deepseek-ai/dsh-tool-skill-manage'

@@ -46,7 +46,7 @@ Saving either page changes the injected prompt text, which invalidates cache fro
 <a id="known-limitations-and-deferred-work"></a>
 
 - **Single global role** — the role section edits the deployment-wide definition, not a per-session persona.
-- **No system-memory viewer** — read-only product and plugin environment instructions still await a dedicated surface.
+- **Read-only product information is separate** — open the [DecryptHub product extension](../ui-mcp/README.md) for built-in instruction templates and observed plugin lifecycle information, not a conversation's final prompt.
 - **New entries are cross-project only** — the page has no workspace to bind, so the project scope is disabled while creating; workspace memories are written by the agent inside a conversation.
 
 <a id="dev-note"></a>

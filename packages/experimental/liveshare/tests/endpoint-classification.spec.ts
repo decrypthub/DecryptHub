@@ -16,6 +16,10 @@ describe('viewer endpoint classification', () => {
     expect(VIEWER_ENDPOINT_CLASSES['decrypthubComponents/wdhCaptureDetail']).toBe('owner-only')
   })
 
+  it('keeps built-in global instruction viewing private to the owner', () => {
+    expect(VIEWER_ENDPOINT_CLASSES['decrypthubComponents/information']).toBe('owner-only')
+  })
+
   it('reports the endpoint a classification is missing', () => {
     const incomplete = Object.fromEntries(
       Object.entries(VIEWER_ENDPOINT_CLASSES).filter(([endpoint]) => endpoint !== 'session/prompt'),

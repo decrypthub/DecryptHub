@@ -25,6 +25,9 @@ import { parseInventory } from './inventory.ts'
 import type { ChatTargetChoice, ChatTargetView, ComponentInventory } from './types.ts'
 import { chatTargetDomain, type ChatTargetBinding } from './chat-targets.ts'
 import { readWdhCaptureDetail, readWdhCaptureList } from './wdh-capture.ts'
+import type {} from '@deepseek-ai/dsh-system-prompt'
+import { builtinInstructions } from './information.ts'
+import type { ProductInstruction } from './types.ts'
 import type { WdhCaptureDetail, WdhCaptureList, WdhCaptureSelection } from './types.ts'
 export type { ComponentId, ComponentOperation, ComponentView, ComponentsSnapshot, InstalledComponent, WdhConnectionView } from './types.ts'
 
@@ -169,6 +172,18 @@ export class DecryptHubComponents extends TypertRemoteService {
   }
 
   private changed(): void { this.revision++; for (const listener of this.listeners) listener() }
+
+  /**
+   * Read built-in global instruction templates for the Host owner's read-only page.
+   * No Session is assembled, and runtime contexts and variable values are omitted.
+   * @returns actual built-in templates and their global contribution state; empty without a prompt provider.
+   */
+  @Remote
+  async information(): Promise<ProductInstruction[]> {
+    this.assertOwner()
+    const prompt = this.ctx.get('systemPrompt')
+    return builtinInstructions(prompt === undefined ? undefined : await prompt.assemble())
+  }
 
   private async notifyActivation(id: ComponentId): Promise<void> {
     try {

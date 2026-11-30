@@ -1,12 +1,10 @@
-/** One product surface: title + MCP|Skills tabs; MCP stacks official above custom. */
+/** Skills and custom MCP share one entry with two tabs. */
 import { useId, useMemo, useState, useSyncExternalStore } from 'react'
 import {
   Button, IconChevronDownOutlineRegular, IconDownloadOutlineRegular, IconEditOutlineRegular,
   IconPlusOutlineRegular, IconSkillOutlineRegular, Menu, MenuItemButton,
 } from '@deepseek-ai/dsh-client-ui-primitives'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
-import { ComponentsPage } from './ComponentsPage.tsx'
-import type { ComponentsPageInjected } from './ComponentsPage.tsx'
 import { McpContent, type McpToolbarRequest } from './Page.tsx'
 import type { McpPageInjected } from './Page.tsx'
 import css from './Page.module.css'
@@ -16,10 +14,8 @@ type Tab = 'mcp' | 'skills'
 /** Combined inject for the fused skills/MCP host. */
 export interface SkillsMcpPageInjected {
   hooks: {
-    components: ComponentsPageInjected['hooks']['components']
     mcp: McpPageInjected['hooks']['mcp']
   }
-  components: Omit<ComponentsPageInjected, 'hooks'>
   mcpSource: McpPageInjected['source']
   /**
    * Open a session so the model can create, list, or delete skills.
@@ -78,7 +74,7 @@ export function SkillsMcpMainPage(props: SkillsMcpMainPageProps) {
 }
 
 /**
- * Product chrome: title, MCP|Skills pills, stacked MCP or skills body.
+ * Product chrome: title, MCP|Skills pills, custom MCP or skills body.
  * @param props - locale and both product sources.
  * @returns the product host.
  */
@@ -87,7 +83,7 @@ const emptySkills = (): SkillCatalog => EMPTY_SKILLS
 const noopSubscribe = (): (() => void) => () => {}
 
 function SkillsMcpContent({
-  t, useComponents, useMcp, components, mcpSource, onManageSkills, onImportSkills, skillCatalog,
+  t, useMcp, mcpSource, onManageSkills, onImportSkills, skillCatalog,
 }: CombinedFace) {
   const [tab, setTab] = useState<Tab>('mcp')
   const [menuOpen, setMenuOpen] = useState(false)
@@ -196,18 +192,7 @@ function SkillsMcpContent({
       hidden={tab !== 'mcp'}
       className={css.combinedPanel}
     >
-      {tab === 'mcp' && <>
-        <ComponentsPage
-          embedded
-          t={t}
-          useComponents={useComponents}
-          useMcp={useMcp}
-          source={components.source}
-          mcp={components.mcp}
-        />
-        <div className={css.stackDivider} aria-hidden="true" />
-        <McpContent embedded t={t} useMcp={useMcp} source={mcpSource} {...mcpRequest === undefined ? {} : { request: mcpRequest }} />
-      </>}
+      {tab === 'mcp' && <McpContent embedded t={t} useMcp={useMcp} source={mcpSource} {...mcpRequest === undefined ? {} : { request: mcpRequest }} />}
     </div>
     <div
       id={skillsPanel}

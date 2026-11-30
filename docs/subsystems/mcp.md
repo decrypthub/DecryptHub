@@ -35,6 +35,8 @@ The Web and Desktop profiles also mount the [MCP server manager](../../packages/
 
 Protocol negotiation follows the SDK's supported revisions; there is no product setting that forces a protocol revision. The [configuration catalog](../config-catalog.md#deepseek-aidsh-mcp-client) lists accepted client fields and defaults.
 
+The DecryptHub [component service](../../packages/mcp/decrypthub-components/README.md) additionally returns read-only [`ProductInstruction`](../../packages/mcp/decrypthub-components/src/types.ts) records. `name` identifies a built-in global section, `source` names its registry contribution, `body` is the uninterpolated text, and `state` distinguishes an active contribution, empty text and an absent section. These owner-only records neither describe a conversation's final prompt nor include runtime contexts, memory or variable values.
+
 -----
 
 <a id="responsibilities-and-scope"></a>
@@ -145,6 +147,13 @@ Generated from source by `scripts/gen-cordis-catalog.ts` (verified fresh by `pnp
 One owner of official installations; the MCP client remains the transport owner.
 
 ```ts cordis-catalog
+/**
+ * Read built-in global instruction templates for the Host owner's read-only page.
+ * No Session is assembled, and runtime contexts and variable values are omitted.
+ * @returns actual built-in templates and their global contribution state; empty without a prompt provider.
+ */
+@Remote async information(): Promise<ProductInstruction[]>
+
 /** Describe official Harness data that can be copied into this product home.
  * @param source - harness home; empty uses `~/.dsh`.
  * @returns counts and a planning duration for each category.

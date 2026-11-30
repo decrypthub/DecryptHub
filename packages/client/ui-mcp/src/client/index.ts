@@ -18,6 +18,8 @@ import type { SkillCatalog } from './SkillsMcpPage.tsx'
 import { McpSource } from './source.ts'
 import { ComponentsSource } from './components-source.ts'
 import { ComponentsIcon } from './ComponentsPage.tsx'
+import { ProductMainPage } from './ProductPage.tsx'
+import { InformationSource } from './information-source.ts'
 import { WdhStatusPill, type WdhPillInjected } from './WdhStatusPill.tsx'
 import { ChatTargetPicker, type ChatTargetInjected } from './ChatTargetPicker.tsx'
 import { SkillsMcpMainPage, SkillsMcpPage } from './SkillsMcpPage.tsx'
@@ -29,7 +31,7 @@ declare module '@deepseek-ai/dsh-client-ui-slots' {
   interface LocaleNamespaceMap { 'settings.mcp': McpKey }
 }
 /** Required Remote and presentation owners. */
-export const inject = ['slots', 'locale', 'remote', 'remote.settings', 'remote.credentials', 'remote.mcpManager', 'remote.decrypthubComponents', 'remote.skills', 'remoteAccess', 'sessions', 'uiWorkspace']
+export const inject = ['slots', 'locale', 'remote', 'remote.settings', 'remote.credentials', 'remote.mcpManager', 'remote.decrypthubComponents', 'remote.pluginInventory', 'remote.skills', 'remoteAccess', 'sessions', 'uiWorkspace']
 
 /** Validate and manage the requested configuration.
  * @param ctx - client contribution lifetime. */
@@ -117,6 +119,13 @@ function mount(ctx: Context): void {
   })
   ctx.effect(() => () => { components.dispose() }, 'Official components: source lifetime')
   ctx.on('connection/reset', () => { components.reset() })
+  const information = new InformationSource({
+    instructions: () => confirmed(official.information()),
+    plugins: () => confirmed(ctx.remote.pluginInventory.list()),
+  })
+  ctx.effect(() => () => { information.dispose() }, 'Product information: source lifetime')
+  ctx.on('connection/reset', () => { information.reset(); void information.load() })
+  const loadInformation = () => information.load()
   const skillCatalog = createSnapshotStore<SkillCatalog>({ loaded: false, failed: false, rows: [] })
   let skillTicket = 0
   let lastSkillSessionId: string | undefined
@@ -144,8 +153,7 @@ function mount(ctx: Context): void {
   ctx.on('connection/reset', () => { refreshSkills() })
   refreshSkills()
   const combinedInject = () => ({
-    hooks: { components: components.store, mcp: source.store },
-    components: { source: components, mcp: source },
+    hooks: { mcp: source.store },
     mcpSource: source,
     skillCatalog,
     onManageSkills: () => {
@@ -157,6 +165,17 @@ function mount(ctx: Context): void {
   })
   const imports = ctx.remote.decrypthubComponents
   const panel = 'decrypthub-skills-mcp' as MainPanelId
+  const productPanel = 'decrypthub-components' as MainPanelId
+  ctx.slots.inject('main', () => ctx.slots.register({
+    name: 'main', key: productPanel, locale: 'settings.mcp',
+    inject: () => ({
+      hooks: { components: components.store, mcp: source.store, information: information.store },
+      source: components, mcp: source, loadInformation,
+    }),
+  }, ProductMainPage))
+  ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
+    name: 'sidebar.panellist', id: productPanel, order: 15, locale: 'settings.mcp', label: () => t('extension.title'),
+  }, ComponentsIcon))
   ctx.slots.inject('settings.section', () => ctx.slots.register({
     name: 'settings.section', id: 'harness-import', order: 18, label: () => t('import.title'), locale: 'settings.mcp',
     inject: () => ({

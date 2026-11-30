@@ -141,3 +141,14 @@ declare module '@deepseek-ai/cordis' {
     'decrypthub-components/activated'(id: ComponentId): void | Promise<void>
   }
 }
+/** One built-in global instruction, before model-variable interpolation. */
+export interface ProductInstruction {
+  /** Registered system-prompt section name. */
+  readonly name: string
+  /** Registry and section that supplied the text. */
+  readonly source: string
+  /** Actual registered text; empty when absent from the global assembly. */
+  readonly body: string
+  /** Whether this section contributes to the current global assembly. */
+  readonly state: 'active' | 'empty' | 'unavailable'
+}
