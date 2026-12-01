@@ -37,7 +37,7 @@ export function installCommunityAccount(assertSender: (event: IpcMainInvokeEvent
   }
   ipcMain.handle(COMMUNITY_ACCOUNT_IPC.open, async (event, page: unknown) => {
     assertSender(event)
-    if (page !== 'community' && page !== 'points' && page !== 'authorize') throw new Error('Invalid community destination')
+    if (page !== 'community' && page !== 'coins' && page !== 'authorize') throw new Error('Invalid community destination')
     await manager.open(page)
   })
   return () => {

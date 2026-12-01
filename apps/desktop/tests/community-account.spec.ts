@@ -7,13 +7,20 @@ import type { CommunityAccountSnapshot } from '@deepseek-ai/dsh-client-ui-settin
 
 const token = `dhd_${'t'.repeat(43)}`
 const code = 'c'.repeat(43)
-const profile = { id: 'member-1', handle: 'member', nickname: '社区成员', points: 23, experience: 42 }
+const profile = { id: 'member-1', handle: 'member', nickname: '社区成员', coins: 23, experience: 42 }
 const cleanup: (() => void | Promise<void>)[] = []
 
 it('preserves the issuer avatar while accepting stored identities from before avatar support', () => {
   expect(communityProfile.parse({ ...profile, avatarUrl: 'https://decrypthub.cn/avatar.png' }).avatarUrl).toBe('https://decrypthub.cn/avatar.png')
   expect(communityProfile.parse({ ...profile, avatarUrl: null }).avatarUrl).toBeNull()
   expect(communityProfile.parse(profile)).toEqual(profile)
+})
+
+it('keeps the cached identity without treating a retired balance field as coins', () => {
+  const { coins, ...identity } = profile
+  const parsed = communityProfile.parse({ ...identity, points: coins })
+  expect(parsed).toMatchObject({ id: profile.id, coins: null, experience: 42 })
+  expect(parsed).not.toHaveProperty('points')
 })
 afterEach(async () => { for (const dispose of cleanup.splice(0).reverse()) await dispose() })
 
@@ -137,7 +144,7 @@ describe('native community login', () => {
     await account.start()
     await fetch(f.callback())
     f.setProfileStatus(503)
-    expect(await account.refresh()).toMatchObject({ phase: 'signed-in', error: 'network', profile: { points: 23, experience: 42 } })
+    expect(await account.refresh()).toMatchObject({ phase: 'signed-in', error: 'network', profile: { coins: 23, experience: 42 } })
     f.setProfileStatus(401)
     expect(await account.refresh()).toMatchObject({ phase: 'signed-out', error: 'expired', profile: null })
     expect(f.saved()).toBeNull()

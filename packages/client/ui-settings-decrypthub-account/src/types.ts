@@ -6,7 +6,7 @@ export interface CommunityProfile {
   readonly handle: string
   readonly nickname: string
   readonly avatarUrl?: string | null | undefined
-  readonly points: number | null
+  readonly coins: number | null
   readonly experience: number | null
 }
 
@@ -34,7 +34,7 @@ export interface CommunityAccountBridge {
   /** @returns signed-out state only after local credential removal succeeds. */
   signOut(this: void): Promise<CommunityAccountSnapshot>
   /** @param page - a fixed community destination, or the current pending authorization. */
-  open(this: void, page: 'community' | 'points' | 'authorize'): Promise<void>
+  open(this: void, page: 'community' | 'coins' | 'authorize'): Promise<void>
   /** @param listener - safe native state recipient. @returns listener cleanup. */
   subscribe(this: void, listener: (state: CommunityAccountSnapshot) => void): () => void
 }
