@@ -1,10 +1,10 @@
 /** Count the tools of one installed official component without registering a connection. */
-import { probeServer } from '@deepseek-ai/dsh-mcp-client/src/probe.ts'
+import type {} from '@deepseek-ai/dsh-mcp-client'
 import type { Context } from '@deepseek-ai/cordis'
 
 /**
  * Run one component's MCP server briefly and list the tools it advertises.
- * @param ctx - service context that owns subprocess access.
+ * @param ctx - service context with the MCP manager's initialized client host.
  * @param command - executable to start (the bundled Node for managed components).
  * @param cwd - working directory for the child process.
  * @param args - arguments that select the MCP server mode.
@@ -13,7 +13,7 @@ import type { Context } from '@deepseek-ai/cordis'
  */
 export async function probeTools(ctx: Context, command: string, cwd: string, args: readonly string[],
   env: Record<string, string> = {}): Promise<string[] | null> {
-  const result = await probeServer(ctx, {
+  const result = await ctx.mcpClientHost.probe({
     transport: 'stdio', serverName: 'component-probe', command, args: [...args], env, cwd,
     toolCallTimeoutMs: 20_000, closeTimeoutMs: 5_000, expandTemplates: false, failOnStartupError: false,
     startupTimeoutMs: 30_000, toolLoading: 'eager', catalogDescriptionMaxLength: 160,

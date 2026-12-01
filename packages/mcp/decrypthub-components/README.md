@@ -19,6 +19,7 @@ Inspect WDH, ADH and IDH availability, check official releases, and activate ver
 
 - [Use this package](#use-this-package)
 - [Understand the implementation](#understand-the-implementation)
+  - [MCP probe imports](#mcp-probe-imports)
 - [Model Experience](#model-experience)
 - [Known Limitations and Deferred Work](#known-limitations-and-deferred-work)
 - [Dev Note](#dev-note)
@@ -38,6 +39,13 @@ The capture panel reads only the connection already owned by its chat. A capture
 The owner-only `information()` read returns `ProductInstruction` records from the current global `systemPrompt` assembly: built-in section name, source, actual template body, and `active`, `empty`, or `unavailable` contribution state. Only `harness:identity`, `deployment:persona-prefix`, and `deployment:persona-suffix` are exposed. Variable values, runtime contexts, product memory and the editable role are excluded. Without a prompt provider the result is empty; assembly failures remain failures. This read does not create a Session, change configuration, execute a tool or contact a model.
 
 DSH MCP clients own connection lifetimes and Settings checks write revisions. Presentation uses observed facts. Cancellation, disposal and reconnect release the corresponding subscriptions or processes.
+
+<a id="mcp-probe-imports"></a>
+### MCP probe imports
+
+Component tool discovery uses the public `mcpClientHost.probe` operation. The required MCP manager initializes that host before the component service starts; the component service declares the host injection and the `dsh-mcp-client` peer dependency. Probes retain the stdio configuration, initialize the connection, list raw tool names, and close without mounting a managed server or registering tools.
+
+Run `node --import tsx/esm scripts/verify-package-dependencies.ts` from the repository root to check source-only Typert generation and published dependency declarations. A runtime deep import such as `@deepseek-ai/dsh-mcp-client/src/probe.ts` fails this command with TS2877 because its bare `.ts` specifier cannot be rewritten during emit. Run `node node_modules/vitest/vitest.mjs run packages/mcp/decrypthub-components/tests/tool-probe.spec.ts --maxWorkers=2` for the local stdio initialization, literal environment, no-registration, and failed-listing cases; these fixtures do not verify real devices or the desktop UI.
 
 The owner can select an online Android or iOS app from a configured device in the chat. The Host stores the selected address and original process identity by session ID through the configured storage domain. Saving or clearing a selection survives a restart. Status reads verify the original process. An unreachable service leaves the selection unverified, and a changed process requires reselection.
 

@@ -96,7 +96,7 @@ type ObservedWdh = { view: WdhConnectionView; readCapture: WdhCaptureReader | un
 /** One owner of official installations; the MCP client remains the transport owner. */
 export class DecryptHubComponents extends TypertRemoteService {
   static Config = Config
-  static inject = ['settings', 'agents', 'mcpManager', 'subprocess', 'storageDomain']
+  static inject = ['settings', 'agents', 'mcpManager', 'mcpClientHost', 'subprocess', 'storageDomain']
   private readonly files: ComponentFiles
   private readonly feed: URL | undefined
   private readonly catalog = new Map<ComponentId, ComponentRelease | null>()

@@ -19,6 +19,7 @@ kind: "package-reference"
 
 - [使用此包](#use-this-package)
 - [理解实现](#understand-the-implementation)
+  - [MCP 探测导入](#mcp-probe-imports)
 - [Model Experience](#model-experience)
 - [已知限制和后续工作](#known-limitations-and-deferred-work)
 - [开发备注](#dev-note)
@@ -38,6 +39,13 @@ DecryptHub Web 组合以绝对组件目录挂载此服务，仅 Host 所有者�
 仅所有者可用的 `information()` 读取接口从当前全局 `systemPrompt` 组装取得 `ProductInstruction`：内置片段名称、来源、真实模板正文及 `active`、`empty`、`unavailable` 贡献状态。只开放 `harness:identity`、`deployment:persona-prefix` 和 `deployment:persona-suffix`，不返回变量值、运行时上下文、产品记忆或可编辑角色。缺少提示词服务时返回空列表，组装失败仍作为失败返回。读取不创建会话、不修改配置、不执行工具，也不请求模型。
 
 连接生命周期由 DSH MCP 客户端管理，配置通过 Settings 服务检查版本。界面仅展示观测到的事实；取消、卸载和重新连接会释放对应订阅或进程。
+
+<a id="mcp-probe-imports"></a>
+### MCP 探测导入
+
+组件工具发现使用公开的 `mcpClientHost.probe` 操作。必需的 MCP manager 在组件服务启动前初始化此 Host；组件服务声明 Host 注入和 `dsh-mcp-client` peer 依赖。探测保留 stdio 配置，初始化连接、列出原始工具名并关闭，不挂载托管服务器，也不注册工具。
+
+在仓根运行 `node --import tsx/esm scripts/verify-package-dependencies.ts`，检查纯源码 Typert 生成及发布依赖声明。`@deepseek-ai/dsh-mcp-client/src/probe.ts` 这样的运行时深导入会使此命令报 TS2877，因为发射阶段无法重写其非相对 `.ts` 标识符。运行 `node node_modules/vitest/vitest.mjs run packages/mcp/decrypthub-components/tests/tool-probe.spec.ts --maxWorkers=2`，验证本地 stdio 初始化、字面环境值、不注册工具和列举失败场景；这些夹具不验收真实设备或桌面 UI。
 
 所有者可以在聊天中从已配置设备选择在线的 Android 或 iOS App。Host 通过已配置的存储域按会话 ID 保存选定地址和原进程身份。保存或清除选择的结果会随重启保留。读取状态时核对原进程。服务不可达时保留未核验的选择，进程变化时需要重新选择。
 
