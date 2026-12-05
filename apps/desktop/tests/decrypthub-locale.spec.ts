@@ -1,4 +1,5 @@
 /** Product naming preserves upstream dictionaries and technical identifiers. */
+import { runInNewContext } from 'node:vm'
 import { afterEach, expect, it, vi } from 'vitest'
 import { SHIPPED_LOCALE_IDS } from '../../../scripts/shipped-locales.ts'
 import { productMessages } from '../src/decrypthub-locale.ts'
@@ -20,4 +21,10 @@ it('applies product naming without changing provider names, identifiers or place
   for (const id of SHIPPED_LOCALE_IDS) {
     expect(resolveDesktopLocale(id).messages.welcomeKeyDescription).not.toContain('Harness')
   }
+})
+
+it('preserves upstream copy in a sandboxed preload without process.env', () => {
+  const source = { heading: 'DeepSeek Harness' }
+  const actual = runInNewContext(`(${productMessages.toString()})(messages)`, { process: {}, messages: source })
+  expect(actual).toBe(source)
 })
