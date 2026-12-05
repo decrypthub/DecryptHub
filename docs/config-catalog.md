@@ -1019,8 +1019,8 @@ export interface Config extends CuaConfig {
 
 ## `@deepseek-ai/dsh-decrypthub-components`
 
-- `inject`: `settings` · `agents` · `mcpManager` · `subprocess` · `storageDomain`
-- `source`: [`packages/mcp/decrypthub-components/src/index.ts:32`](../packages/mcp/decrypthub-components/src/index.ts)
+- `inject`: `settings` · `agents` · `mcpManager` · `mcpClientHost` · `subprocess` · `storageDomain`
+- `source`: [`packages/mcp/decrypthub-components/src/index.ts:35`](../packages/mcp/decrypthub-components/src/index.ts)
 
 ```ts config-catalog
 /** Deployment-owned directories; no catalog can choose an executable. */
@@ -2683,7 +2683,7 @@ export interface LspLocalServerConfig {
 ## `@deepseek-ai/dsh-mcp-client`
 
 - `inject`: `tools`
-- `source`: [`packages/mcp/mcp-client/src/index.ts:155`](../packages/mcp/mcp-client/src/index.ts)
+- `source`: [`packages/mcp/mcp-client/src/index.ts:157`](../packages/mcp/mcp-client/src/index.ts)
 
 ```ts config-catalog
 /** Configuration for one stdio or Streamable HTTP MCP server. */

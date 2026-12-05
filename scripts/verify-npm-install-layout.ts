@@ -26,12 +26,14 @@ const DEPENDENCY_FIELDS = ['dependencies', 'optionalDependencies', 'peerDependen
  * with this product and not with the package count alone. Measured on an idle
  * M5 Pro with Node 24.17.0 and npm 11.13.0: 320 package(s) x 2836 internal
  * edge(s) = 907,520 unit(s) cost 71.03–97.73 s of npm time; the 315-package,
- * 2782-edge graph took 75.27 s on the same host. The budget adds 25% headroom
- * for ordinary product growth, so a graph that grows here fails with its own
- * measured counts instead of failing on whichever runner happens to be slow.
+ * 2782-edge graph took 75.27 s on the same host. The upstream budget added
+ * 25% headroom to 907,520 units. The DecryptHub graph measured on Windows with
+ * Node 24.16.0 and npm 11.13.0 has 352 packages x 3338 edges = 1,174,976 units
+ * and resolved in 360.71 s. Its ceiling equals that measured graph without
+ * further growth headroom; a larger graph fails on its own measured counts.
  * Raising it requires re-measuring the resolution and recording the new counts.
  */
-export const MAX_RESOLUTION_WORK_UNITS = 1_134_400
+export const MAX_RESOLUTION_WORK_UNITS = 1_174_976
 
 /**
  * Measured npm seconds per resolution work unit on the reference host: 180.66 s

@@ -3338,6 +3338,7 @@ export const CLIENT_SLOT_API: readonly ClientSlotEntry[] = [
     occupants: [
       'client-ui-conversation ConversationPanel key \'conversation\'',
       'client-ui-decrypthub-settings MemoryPersonaMainPage',
+      'client-ui-mcp ProductMainPage',
       'client-ui-mcp SkillsMcpMainPage',
       'client-ui-plugin-manager PluginManagerPage',
       'client-ui-schedule TaskManagerPage',
@@ -5001,6 +5002,7 @@ export const CLIENT_SLOT_API: readonly ClientSlotEntry[] = [
     declaredBy: 'factory \'sidebar.panel.icon\' (client-ui-sidebar), so it exists while that definition is registered',
     occupants: [
       'client-ui-decrypthub-settings MemoryIcon',
+      'client-ui-mcp ComponentsIcon',
       'client-ui-mcp ComponentsIcon',
       'client-ui-plugin-manager PluginsPanelIcon',
       'client-ui-schedule TaskManagerIcon',
