@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-This product plugin supplies the community account section and sidebar launcher through DSH settings slots. Electron owns browser authorization and encrypted persistence; the client receives only display identity, points, experience, and classified failures. Community login does not authorize model inference. API keys and provider selection remain with DSH model settings.
+This product plugin supplies the community account section and sidebar launcher through DSH settings slots. Electron owns browser authorization and encrypted persistence; the client receives only display identity, coins, experience, and classified failures. Community login does not authorize model inference. API keys and provider selection remain with DSH model settings.
 
 ## Table of Contents
 
@@ -22,7 +22,7 @@ This product plugin supplies the community account section and sidebar launcher 
 <a id="use-this-package"></a>
 ## Use this package
 
-The DecryptHub Web bundle mounts this plugin. Its client presentation activates only when the native community-account bridge is available; ordinary browser clients keep their existing settings launcher. Settings → Account offers browser sign-in, cancellation, profile refresh, sign-out, and community links. The launcher provides settings and account actions. Points and experience remain separate, with unknown counters displayed as `—`.
+The DecryptHub Web bundle mounts this plugin. Its client presentation activates only when the native community-account bridge is available; ordinary browser clients keep their existing settings launcher. Settings → Account offers browser sign-in, cancellation, profile refresh, sign-out, and community links. The launcher provides settings and account actions. Coins and experience remain separate, with unknown counters displayed as `—`.
 
 <a id="understand-the-implementation"></a>
 ## Understand the implementation
@@ -46,7 +46,7 @@ None. Account presentation does not enter model requests.
 
 <a id="known-limitations-and-deferred-work"></a>
 
-- Production browser authorization requires the community desktop endpoints to be deployed. Local protocol tests do not establish production availability. Old Tauri credentials are not imported. The sidebar and account settings display the community avatar with a no-referrer image request; missing or failed images show the name initial. Restored identities from older builds refresh once to obtain the picture. Model credits, payments, and account-based inference are not provided by the community desktop-session protocol. The native flow still requires acceptance on Windows and Linux.
+- Production browser authorization requires the community desktop endpoints to be deployed. Local protocol tests do not establish production availability. Old Tauri credentials are not imported. The sidebar and account settings display the community avatar with a no-referrer image request; missing or failed images show the name initial. Cached identities without an avatar or coin balance refresh their profile; unknown balances remain unknown until a successful issuer response. Model credits, payments, and account-based inference are not provided by the community desktop-session protocol. The native flow still requires acceptance on Windows and Linux.
 
 <a id="dev-note"></a>
 ### Dev Note

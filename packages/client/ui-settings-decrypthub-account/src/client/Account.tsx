@@ -56,7 +56,7 @@ export function AccountSection({ useAccount, run, open, t }: AccountSectionProps
       </div>
     </div>
     {profile && <dl className={css.counters}>
-      <div><dt>{t('points')}</dt><dd>{profile.points ?? '—'}</dd></div>
+      <div><dt>{t('coins')}</dt><dd>{profile.coins ?? '—'}</dd></div>
       <div><dt>{t('experience')}</dt><dd>{profile.experience ?? '—'}</dd></div>
     </dl>}
     {(failed || state?.error) && <p role="alert" className={css.error}>{failed ? t('transport') : state?.error ? t(`error.${state.error}`) : null}</p>}
@@ -68,7 +68,7 @@ export function AccountSection({ useAccount, run, open, t }: AccountSectionProps
         <Button variant="outline" disabled={busy} onClick={() => { void run('refresh') }}>{t('refresh')}</Button>
         <Button disabled={busy} onClick={() => { void run('signOut') }}>{t('signOut')}</Button>
       </> : <Button variant="primary" disabled={busy || (state === undefined && !failed)} onClick={() => { void run('start') }}>{t('signIn')}</Button>}
-      <Button onClick={() => { void open(profile ? 'points' : 'community') }}>{t(profile ? 'pointsCenter' : 'community')}</Button>
+      <Button onClick={() => { void open(profile ? 'coins' : 'community') }}>{t(profile ? 'coinCenter' : 'community')}</Button>
     </div>
   </section>
 }
@@ -89,13 +89,13 @@ export function AccountLauncher({ wide, settingsShortcut, openSettings, useAccou
     items={[
       { id: 'settings', label: t('settings'), icon: <IconSettingsOutlineMedium size={16} />,
         ...(settingsShortcut === undefined ? {} : { shortcut: settingsShortcut }) },
-      ...(state?.profile ? [{ id: 'points', label: t('pointsCenter') }, { id: 'signOut', label: t('signOut'), disabled: busy }]
+      ...(state?.profile ? [{ id: 'coins', label: t('coinCenter') }, { id: 'signOut', label: t('signOut'), disabled: busy }]
         : [{ id: 'signIn', label: t('signIn'), disabled: busy }]),
     ]}
     onClose={() => { setExpanded(false) }} onSelect={(id) => {
       setExpanded(false)
       if (id === 'settings') openSettings()
-      else if (id === 'points') void open('points')
+      else if (id === 'coins') void open('coins')
       else { openSettings(); void run(id === 'signOut' ? 'signOut' : 'start') }
     }} />
 }

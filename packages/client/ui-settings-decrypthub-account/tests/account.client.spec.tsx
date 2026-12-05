@@ -10,7 +10,7 @@ import type { CommunityAccountBridge, CommunityAccountSnapshot } from '../src/ty
 afterEach(() => { vi.unstubAllGlobals() })
 const signedOut: CommunityAccountSnapshot = { revision: 1, phase: 'signed-out', profile: null, error: null }
 const signedIn: CommunityAccountSnapshot = { revision: 3, phase: 'signed-in', error: null,
-  profile: { id: 'member-1', handle: 'member', nickname: '社区成员', points: 23, experience: 42 } }
+  profile: { id: 'member-1', handle: 'member', nickname: '社区成员', coins: 23, experience: 42 } }
 
 function bridge() {
   let listener: ((state: CommunityAccountSnapshot) => void) | undefined
@@ -23,6 +23,17 @@ function bridge() {
   }
   return { native, stop, publish: (state: CommunityAccountSnapshot) => listener?.(state) }
 }
+
+it('refreshes a cached identity with an unknown coin balance without requiring login', async () => {
+  const f = bridge()
+  f.native.get = vi.fn(async () => ({ ...signedIn,
+    profile: { ...signedIn.profile!, avatarUrl: null, coins: null } }))
+  const source = new CommunityAccountSource(f.native)
+  onTestFinished(() => source.dispose())
+  await waitFor(() => { expect(f.native.refresh).toHaveBeenCalledTimes(1) })
+  await waitFor(() => { expect(source.store.getSnapshot().state?.profile?.coins).toBe(23) })
+  expect(f.native.start).not.toHaveBeenCalled()
+})
 
 it('renders the native login lifecycle through the settings slot and disposes its subscription', async () => {
   const f = bridge()
@@ -42,9 +53,9 @@ it('renders the native login lifecycle through the settings slot and disposes it
   await waitFor(() => { expect(view.getByRole('status').textContent).toBe('等待浏览器授权') })
   expect(f.native.start).toHaveBeenCalledTimes(1)
   await act(async () => { f.publish(signedIn) })
-  expect(container.textContent).toMatchSnapshot('signed in with independent points and experience')
-  fireEvent.click(view.getByRole('button', { name: '积分中心' }))
-  await waitFor(() => { expect(f.native.open).toHaveBeenCalledWith('points') })
+  expect(container.textContent).toMatchSnapshot('signed in with independent coins and experience')
+  fireEvent.click(view.getByRole('button', { name: '硬币中心' }))
+  await waitFor(() => { expect(f.native.open).toHaveBeenCalledWith('coins') })
   await plugin.dispose()
   expect(f.stop).toHaveBeenCalledTimes(1)
   expect(runtime.slots.entries('settings.section')).toHaveLength(0)

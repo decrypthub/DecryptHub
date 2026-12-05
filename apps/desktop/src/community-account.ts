@@ -283,9 +283,9 @@ export class CommunityAccount {
   }
 
   /** @param page - fixed community page or active authorization; arbitrary URLs are not accepted. */
-  async open(page: 'community' | 'points' | 'authorize'): Promise<void> {
+  async open(page: 'community' | 'coins' | 'authorize'): Promise<void> {
     const target = page === 'authorize' ? this.pending?.url
-      : new URL(page === 'points' ? '/points' : '/', this.options.origin).href
+      : new URL(page === 'coins' ? '/coins' : '/', this.options.origin).href
     if (target !== undefined && !this.closed) await this.options.openBrowser(target)
   }
 

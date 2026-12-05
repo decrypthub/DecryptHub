@@ -16,7 +16,7 @@ it('uses native encryption and retains the previous grant when replacement encry
   }
   const vault = communityVault(filename, encryption)
   const credential = { origin: 'https://decrypthub.cn', token: `dhd_${'t'.repeat(43)}`, expiresAt: Date.now() + 60_000,
-    profile: { id: 'member-1', handle: 'member', nickname: '成员', points: null, experience: null } }
+    profile: { id: 'member-1', handle: 'member', nickname: '成员', coins: null, experience: null } }
   expect(vault.load()).toBeNull()
   vault.save(credential)
   expect(vault.load()).toEqual(credential)
@@ -33,6 +33,6 @@ it('refuses persistence when OS encryption is unavailable', () => {
   const encryption = { isEncryptionAvailable: () => false, encryptString: vi.fn(), decryptString: vi.fn() }
   const vault = communityVault('/unused-account-fixture', encryption)
   expect(() => { vault.save({ origin: 'https://decrypthub.cn', token: `dhd_${'t'.repeat(43)}`, expiresAt: Date.now(),
-    profile: { id: 'member-1', handle: 'member', nickname: '成员', points: null, experience: null } }) }).toThrow('storage')
+    profile: { id: 'member-1', handle: 'member', nickname: '成员', coins: null, experience: null } }) }).toThrow('storage')
   expect(encryption.encryptString).not.toHaveBeenCalled()
 })

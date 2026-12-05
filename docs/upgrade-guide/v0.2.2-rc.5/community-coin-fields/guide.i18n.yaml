@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for guide.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/upgrade-guide/v0.2.2-rc.5/community-coin-fields/guide.md
+/:
+  en: d6ab28738e2e07df
+  zh: f536f89a4df2dad5
+/community-coin-fields:
+  en: 9482b35fd405d65f
+  zh: 07cfd7763068c47f
+/community-coin-fields/change:
+  en: 236817c3dafdec54
+  zh: 5a7336e680a94f4c
+/community-coin-fields/migration:
+  en: 73ed409170cbdc67
+  zh: 5fcb6ff8d7c05999

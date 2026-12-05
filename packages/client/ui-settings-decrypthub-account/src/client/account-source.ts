@@ -21,7 +21,7 @@ export class CommunityAccountSource {
     void bridge.get().then((state) => {
       this.receive(state)
       const current = this.store.getSnapshot().state
-      if (this.live && current?.phase === 'signed-in' && current.profile?.avatarUrl === undefined) void this.run('refresh')
+      if (this.live && current?.phase === 'signed-in' && (current.profile?.avatarUrl === undefined || current.profile?.coins === null)) void this.run('refresh')
     }, () => {
       if (this.store.getSnapshot().state === undefined) this.fail()
     })
@@ -51,7 +51,7 @@ export class CommunityAccountSource {
   /** Open a native-owned community destination and report launch failure locally.
    * @param page - fixed community destination. @returns after native browser launch.
    */
-  async open(page: 'community' | 'points' | 'authorize'): Promise<void> {
+  async open(page: 'community' | 'coins' | 'authorize'): Promise<void> {
     try { await this.bridge.open(page) }
     catch (_error) { this.fail() }
   }
