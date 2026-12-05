@@ -179,8 +179,24 @@ jobs:
           pnpm --dir native/system run build:ts
           pnpm --dir native/system/packages/entry pack --pack-destination "$PWD/dist/npm-landlock"
 
+      # Product packages remain private and never enter the upstream publication artifact.
+      - name: Pack private product dependencies for verification
+        run: |
+          pnpm exec node --input-type=module -e '
+            import { resolve } from "node:path";
+            import { PRIVATE_PRODUCT_PACKAGE_DIRECTORIES } from "./scripts/decrypthub-product.ts";
+            import { pnpmInvocation } from "./scripts/pnpm-invocation.ts";
+            import { runConcurrent } from "./scripts/release/process.ts";
+            for (const directory of PRIVATE_PRODUCT_PACKAGE_DIRECTORIES) {
+              const { command, args } = pnpmInvocation([
+                "--dir", directory, "pack", "--pack-destination", resolve("dist/npm-product"),
+              ]);
+              await runConcurrent(command, args);
+            }
+          '
+
       - name: Verify packed install
-        run: pnpm run release:verify-packed-install --family dsh --from dist/npm --from dist/npm-vendor --from dist/npm-landlock
+        run: pnpm run release:verify-packed-install --family dsh --from dist/npm --from dist/npm-vendor --from dist/npm-landlock --from dist/npm-product
 
       - uses: actions/upload-artifact@v7.0.1
         with:
