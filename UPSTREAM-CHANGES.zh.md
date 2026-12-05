@@ -25,6 +25,8 @@ Windows 原生更新提示和状态窗口显示 DecryptHub。聊天等待状态�
 
 13 个产品包均为 private，并完整登记在 `scripts/decrypthub-product.ts` 中，排除在上游 npm 发布集合外。技能/会话工具目录与必需的源映射打包项已登记。
 
+发布演练将 Desktop 已使用的同一份私有产品包清单打包到 `dist/npm-product`，通过 `--from` 交给未改动的上游安装验证器。这些包只作为验证输入，仍排除在上游发布集合与上传的发布产物之外。
+
 ## 配置与已移除差异
 
 上游 Web patch 保持原样。[产品 overlay](packages/bundle/web-app/cordis.decrypthub.patch.yml) 经 Web bundle 清单登记，按正常顺序加载在预设层之后。这样保留现有 Desktop bundle 列表和用户 patch 优先级，不重写用户的完整组合。该 overlay 挂载产品插件，关闭本产品不使用的上游账号与遥测目标。

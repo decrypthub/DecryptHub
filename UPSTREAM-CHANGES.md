@@ -25,6 +25,8 @@ The native Windows restart banner and status window display the DecryptHub name.
 
 The 13 product packages are private and all appear in `scripts/decrypthub-product.ts`, outside upstream npm publication. The skill/session tool catalogs and required source-map packaging entries are registered.
 
+The release rehearsal packs the same private product package list used by Desktop into `dist/npm-product` and supplies it to the unchanged upstream packed-install verifier through `--from`. These tarballs are verification inputs only; the upstream release family and uploaded publication artifact still exclude them.
+
 ## Configuration and removed deviations
 
 The upstream Web patch is unchanged. [The product overlay](packages/bundle/web-app/cordis.decrypthub.patch.yml) follows its ordinary preset layers, registered by the Web bundle manifest. This keeps the existing Desktop bundle tuple and user-patch precedence; it does not rewrite a user’s complete composition. The overlay mounts product plugins and disables upstream account/telemetry destinations that this product does not use.
