@@ -15,6 +15,36 @@ const runnerPrivatePnpmDestination = /^\$\{\{ runner\.temp \}\}\/setup-pnpm-\$\{
 const nativeWindowsPnpmDestination = '${{ runner.temp }}/setup-pnpm-js-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}'
 
 describe('CI workflow', () => {
+  it('uses standard hosted runners outside the upstream organization without changing failover routing', () => {
+    let checked = 0
+    for (const [filename, variable, upstream, standard] of [
+      ['ci.yml', 'DSH_CI_FAILOVER_LINUX', 'dsh-ubuntu-24-04-16core', 'ubuntu-24.04'],
+      ['ci-windows.yml', 'DSH_CI_FAILOVER_WINDOWS', 'dsh-windows-2025-16core', 'windows-2025'],
+    ] as const) {
+      const workflow = loadWorkflow(`.github/workflows/${filename}`)
+      if (!isRecord(workflow.jobs)) throw new TypeError(`${filename} must define jobs`)
+      for (const job of Object.values(workflow.jobs)) {
+        if (!isRecord(job) || typeof job['runs-on'] !== 'string' || !job['runs-on'].includes(upstream)) continue
+        const evaluate = (repository: string, mode: string, login = 'maintainer'): unknown => evaluateRunsOn(job['runs-on'], {
+          vars: { [variable]: mode },
+          fromJSON: JSON.parse,
+          github: { repository, event: { pull_request: { user: { login } } } },
+        })
+        for (const mode of ['', 'hosted', 'unexpected']) {
+          expect(evaluate('deepseek-ai/deepseek-harness', mode)).toBe(upstream)
+          expect(evaluate('decrypthub/DecryptHub', mode)).toBe(standard)
+        }
+        expect(evaluate('decrypthub/DecryptHub', 'selfhosted', 'dependabot[bot]')).toBe(standard)
+        expect(evaluate('decrypthub/DecryptHub', 'blacksmith')).toMatch(/^blacksmith-/)
+        expect(evaluate('decrypthub/DecryptHub', 'selfhosted')).toEqual(variable === 'DSH_CI_FAILOVER_LINUX'
+          ? ['self-hosted', 'linux', 'x64', 'vm-backup']
+          : ['self-hosted', 'dsh-win-ci', 'windows'])
+        checked++
+      }
+    }
+    expect(checked).toBe(8)
+  })
+
   it('keeps at most eleven worker jobs active across PR workflows while Python runtime targets follow the SDK suite', () => {
     const ci = loadWorkflow('.github/workflows/ci.yml')
     const ciWindows = loadWorkflow('.github/workflows/ci-windows.yml')
@@ -601,7 +631,7 @@ describe('CI workflow', () => {
       return evaluateRunsOn(expression, {
         vars,
         fromJSON: JSON.parse,
-        github: { event: { pull_request: { user: { login } } } },
+        github: { repository: 'deepseek-ai/deepseek-harness', event: { pull_request: { user: { login } } } },
       })
     }
     for (const [name, selector, variable, pool, hosted] of [
