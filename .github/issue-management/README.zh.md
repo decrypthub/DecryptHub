@@ -54,6 +54,8 @@ PR 打开时，工作流按配置时区中的 PR 创建日期，为每个被引�
 
 [config.json](config.json)选择 `decrypthub/DecryptHub`、Project、字段名、状态、生命周期操作者和时区。App token 的 owner 和仓库范围取当前 GitHub 事件身份，不访问上游仓。策略读取 Project 自定义单选 `Priority` 字段，而非组织原生 Issue Priority 字段。Project 本地规划字段不需要另行授予组织 Issue Fields 权限。维护者手动设置 Project Priority；指引编辑原生 Issue 字段的 skill 不会填充该值。Issue 审计先移除 PR 专用 kind 标签和已停用的标签别名，再校验其余元数据。不提供字段迁移或 Priority 同步。
 
+私有 Issue App 仅安装到本仓库。配置 Actions 变量 `DSH_ISSUE_APP_CLIENT_ID` 与 Secret `DSH_ISSUE_APP_PRIVATE_KEY`；权限为 Issues 写入、Pull requests 读取、组织 Projects 写入。`lifecycleActor` 使用其 Project 事件中的 Bot login。审批检查由独立且仅有 Checks 写权限的 App 发布，配置见[评审归属](../review-ownership/README.md)。私钥不得写入仓库文件。
+
 删除旧的组织字段前，必须逐一核对其中的值与对应的 Project 值，包括已归档的 Project item。
 
 生命周期处理由事件驱动，不是协调器。被省略的事件不会修复 Project 状态，并发 Project mutation 也没有原子比较并交换保护。选择性求值不重新设计必需检查的权威来源，也不保证已测得的 Actions 分钟节省。[已归档的选择性求值决策](../../.agents/notes/archived/process/2026-09-07-selective-issue-policy-evaluation.md)记录取舍。

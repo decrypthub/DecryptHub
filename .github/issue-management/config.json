@@ -3,7 +3,7 @@
   "repository": "DecryptHub",
   "projectNumber": 1,
   "projectTitle": "DSH Issue Management",
-  "lifecycleActor": "dsh-issue-management",
+  "lifecycleActor": "decrypthub-issue-management",
   "priorityField": "Priority",
   "startDateField": "Start Date",
   "projectTimeZone": "Asia/Shanghai",
