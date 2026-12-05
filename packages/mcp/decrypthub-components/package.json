@@ -1,7 +1,7 @@
 {
   "name": "@deepseek-ai/dsh-decrypthub-components",
   "description": "Verified official DecryptHub components and actual installation status",
-  "version": "0.2.2-rc.3",
+  "version": "0.2.2-rc.5",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
