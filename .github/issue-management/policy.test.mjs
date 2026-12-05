@@ -771,7 +771,7 @@ test('toggles automation-owned work on request changes and repeated review reque
   let status = nextResolvingIssueStatus(
     'In review',
     'changes-requested',
-    'dsh-issue-management',
+    'decrypthub-issue-management',
   )
   assert.equal(status, 'In progress')
   status = nextResolvingIssueStatus(status, 'review-requested')
@@ -783,6 +783,7 @@ test('preserves human review status and terminal Issues', () => {
   assert.equal(nextResolvingIssueStatus('In review', 'implementation'), null)
   assert.equal(nextResolvingIssueStatus('In review', 'review-requested'), null)
   assert.equal(nextResolvingIssueStatus('In review', 'changes-requested', 'tianyicui'), null)
+  assert.equal(nextResolvingIssueStatus('In review', 'changes-requested', 'dsh-issue-management'), null)
   assert.equal(nextResolvingIssueStatus('In review', 'changes-requested'), null)
   assert.equal(nextResolvingIssueStatus('Done', 'review-requested'), null)
   assert.equal(nextResolvingIssueStatus('No action', 'changes-requested'), null)
