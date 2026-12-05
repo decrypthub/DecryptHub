@@ -3,7 +3,7 @@ import { isAbsolute } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import type { Context } from '@deepseek-ai/cordis'
 import { HarnessError } from '@deepseek-ai/dsh-error'
-import { SERVER_NAME_PATTERN, assertTemplateSyntax } from '@deepseek-ai/dsh-mcp-client'
+import type {} from '@deepseek-ai/dsh-mcp-client'
 import McpServerManager from '@deepseek-ai/dsh-mcp-manager'
 import { SettingsConflictError } from '@deepseek-ai/dsh-settings'
 import { defineTool, ToolArgsError, ToolContextUnavailableError, type ToolDefinition } from '@deepseek-ai/dsh-tools'
@@ -24,46 +24,46 @@ type ConnectionConfig =
   | { transport: 'stdio'; command: string; args: string[]; env: Record<string, string>; cwd: string }
   | { transport: 'streamable-http'; url: string; headers: Record<string, string> }
 
-function safeText(value: string, field: string): string {
-  if (/\p{Cc}|\p{Cf}|\p{Zl}|\p{Zp}/u.test(value)) throw new ToolArgsError([`${field} contains an invisible control character`])
-  try {
-    assertTemplateSyntax(value, field)
-  } catch (error) {
-    if (!(error instanceof Error)) throw error
-    throw new ToolArgsError([`${field} contains an invalid credential template`])
-  }
-  return value
-}
-
-function stringFields(input: Record<string, unknown> | undefined, field: string): Record<string, string> {
-  const entries = Object.entries(input ?? {}).map(([key, value]): [string, string] => {
-    // Settings serializes standalone __jsExpr objects as Loader expressions.
-    if (RESERVED_KEYS.has(key) || !/^[A-Za-z0-9_.-]+$/.test(key) || typeof value !== 'string') {
-      throw new ToolArgsError([`${field} must be a map of safe names to strings`])
-    }
-    if (CREDENTIAL_FIELD.test(key) && !CREDENTIAL_VALUE.test(value)) {
-      throw new ToolArgsError([`${field}.${key} must reference a stored credential with \${credential:REF}`])
-    }
-    return [key, safeText(value, `${field}.${key}`)]
-  })
-  return Object.fromEntries(entries)
-}
-
-function endpointUrl(value: string): string {
-  const url = URL.parse(safeText(value, 'config.url'))
-  if (url === null || !['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.hash) {
-    throw new ToolArgsError(['config.url must be an HTTP(S) MCP endpoint without embedded credentials or a fragment'])
-  }
-  if (['github.com', 'www.github.com', 'raw.githubusercontent.com'].includes(url.hostname)) {
-    throw new ToolArgsError(['Read the GitHub repository documentation and supply its MCP endpoint or documented stdio command'])
-  }
-  return url.href
-}
-
 /** Build the tool that saves one approved, profile-wide MCP server and verifies its live tool discovery.
  * @param ctx - composition with the MCP manager, settings, and user questions.
  * @returns the definition registered by the product integration. */
 export function mcpAddTool(ctx: Context): ToolDefinition {
+  function safeText(value: string, field: string): string {
+    if (/\p{Cc}|\p{Cf}|\p{Zl}|\p{Zp}/u.test(value)) throw new ToolArgsError([`${field} contains an invisible control character`])
+    try {
+      ctx.mcpClientHost.validateTemplate(value, field)
+    } catch (error) {
+      if (!(error instanceof Error)) throw error
+      throw new ToolArgsError([`${field} contains an invalid credential template`])
+    }
+    return value
+  }
+
+  function stringFields(input: Record<string, unknown> | undefined, field: string): Record<string, string> {
+    const entries = Object.entries(input ?? {}).map(([key, value]): [string, string] => {
+      // Settings serializes standalone __jsExpr objects as Loader expressions.
+      if (RESERVED_KEYS.has(key) || !/^[A-Za-z0-9_.-]+$/.test(key) || typeof value !== 'string') {
+        throw new ToolArgsError([`${field} must be a map of safe names to strings`])
+      }
+      if (CREDENTIAL_FIELD.test(key) && !CREDENTIAL_VALUE.test(value)) {
+        throw new ToolArgsError([`${field}.${key} must reference a stored credential with \${credential:REF}`])
+      }
+      return [key, safeText(value, `${field}.${key}`)]
+    })
+    return Object.fromEntries(entries)
+  }
+
+  function endpointUrl(value: string): string {
+    const url = URL.parse(safeText(value, 'config.url'))
+    if (url === null || !['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.hash) {
+      throw new ToolArgsError(['config.url must be an HTTP(S) MCP endpoint without embedded credentials or a fragment'])
+    }
+    if (['github.com', 'www.github.com', 'raw.githubusercontent.com'].includes(url.hostname)) {
+      throw new ToolArgsError(['Read the GitHub repository documentation and supply its MCP endpoint or documented stdio command'])
+    }
+    return url.href
+  }
+
   return defineTool({
     name: 'mcp_add',
     description: 'Add and enable one custom MCP server when the user asks, with an approval card showing the exact connection configuration. For a GitHub repository or documentation link, use web_fetch to read its setup instructions first, then use the documented Streamable HTTP endpoint or executable and argument list. A repository page is not an MCP endpoint. For pasted MCP JSON, translate the chosen server entry into config. Do not invent a command or run setup scripts yourself. Keep secrets out of tool arguments and use stored credential references. Approval saves the server for all chats in this profile. The tool waits for the live connection to discover its tools. On success, continue the user’s task with the new tools in the next step of this chat.',
@@ -95,7 +95,7 @@ export function mcpAddTool(ctx: Context): ToolDefinition {
         : `MCP server "${value.name}" was saved and connected. Discovered ${value.toolCount} ${value.toolCount === 1 ? 'tool' : 'tools'}. Use the server’s tools from the next step to continue the task.` }],
     },
     async execute({ name, source, config }, exec) {
-      if (!SERVER_NAME_PATTERN.test(name) || OFFICIAL_NAMES.has(name.toLowerCase()) || RESERVED_KEYS.has(name)) {
+      if (!ctx.mcpClientHost.isValidServerName(name) || OFFICIAL_NAMES.has(name.toLowerCase()) || RESERVED_KEYS.has(name)) {
         throw new ToolArgsError(['name must be a custom MCP server name with 1–32 ASCII letters, digits, underscores or hyphens'])
       }
       const reviewed: ConnectionConfig = config.transport === 'streamable-http'

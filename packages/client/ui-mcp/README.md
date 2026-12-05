@@ -9,6 +9,8 @@ English | [中文](README.zh.md)
 
 The device editor provides an explicit status check and shows service liveness separately from the online app list and observation time. Cached observations are not a continuous monitoring guarantee.
 
+The component editor shares its installation controls and progress rendering while retaining the browser and device wrappers and their distinct error presentation.
+
 ## Summary
 
 "Skills & MCP" retains its two tabs for custom MCP and skills. The independent DecryptHub sidebar entry belongs to product extensions and lists WDH / ADH / IDH; device management is not repeated in Skills & MCP or the generic plugin settings. Component cards show observed status and open configuration dialogs. Imports report conflicts and unsupported transports before saving; connection edits use revision checks and credential references. "Import from DSH" copies conversations from a Harness home into this app, grouping them by their original workspace. It imports conversations only.

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Fähigkeiten und MCP",
+    "description": "Ermöglicht dem Modell, Fähigkeiten zu erstellen und zu verwalten sowie eigene MCP-Server und offizielle DecryptHub-Komponenten einzurichten. Öffnen Sie Fähigkeiten und MCP zur Verwaltung.",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -51,7 +51,7 @@ function debugPort(name: string, fallback: number): number {
   return port
 }
 
-const electron = createRequire(import.meta.url)('electron') as unknown
+const electron: unknown = createRequire(import.meta.url)('electron')
 if (typeof electron !== 'string') throw new Error('start-desktop-dev: electron executable is unavailable')
 for (const path of [join(APP_ROOT, 'lib', 'main.js'), join(REPOSITORY_ROOT, 'apps', 'desktop-host', 'lib', 'index.js')]) {
   if (!existsSync(path)) throw new Error(`start-desktop-dev: missing built artifact ${path}; run build:artifacts first`)

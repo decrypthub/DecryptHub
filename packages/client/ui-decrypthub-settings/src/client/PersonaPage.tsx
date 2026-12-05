@@ -2,11 +2,12 @@
 import { useEffect, useRef, useState } from 'react'
 import clsx from 'clsx'
 import {
-  Button, IconChevronDownOutlineRegular, IconChevronLeftOutlineRegular, IconEditOutlineRegular,
-  IconPlusOutlineRegular, Menu, MenuItemButton, Modal, ReferenceIconRegular, StateDot,
+  Button, IconChevronLeftOutlineRegular,
+  Modal, StateDot,
 } from '@deepseek-ai/dsh-client-ui-primitives'
 import type { HostObservable, InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
 import type { PersonaSnapshot, PersonaSource } from './persona-source.ts'
+import { CreationActions } from './CatalogActions.tsx'
 import css from './Page.module.css'
 
 /** Observation, settings writes, and the optional session handoff for agent-authored roles. */
@@ -132,7 +133,6 @@ export function PersonaContent({ usePersona, source, onAskAgent, onBack, t }: Pe
   const [draft, setDraft] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [createMenuOpen, setCreateMenuOpen] = useState(false)
   const editorRef = useRef<HTMLTextAreaElement>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)
 
@@ -161,46 +161,10 @@ export function PersonaContent({ usePersona, source, onAskAgent, onBack, t }: Pe
                 <h1 ref={headingRef} tabIndex={-1}>{t('title')}</h1>
               </div>
               {onBack === undefined && <div className={css.creationActions}>
-                <span className={css.createGroup} role="group" aria-label={t('host.create')}>
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    className={clsx(css.headerAction, onAskAgent !== undefined && css.createPrimary)}
-                    icon={<IconPlusOutlineRegular size={13} />}
-                    onClick={() => {
-                      if (onAskAgent !== undefined) onAskAgent()
-                      else focusEditor()
-                    }}
-                  >{t('host.create')}</Button>
-                  {onAskAgent !== undefined && <Menu
-                    open={createMenuOpen}
-                    onClose={() => { setCreateMenuOpen(false) }}
-                    align="end"
-                    portal
-                    autoFocus
-                    listClassName={css.createMenu}
-                    anchor={<Button
-                      variant="primary"
-                      size="sm"
-                      className={css.createMore}
-                      aria-label={t('host.createMethod')}
-                      aria-haspopup="menu"
-                      aria-expanded={createMenuOpen}
-                      onClick={() => { setCreateMenuOpen(value => !value) }}
-                    >
-                      <IconChevronDownOutlineRegular size={12} />
-                    </Button>}
-                  >
-                    <MenuItemButton
-                      icon={<ReferenceIconRegular kind="session" size={14} />}
-                      onSelect={() => { setCreateMenuOpen(false); onAskAgent() }}
-                    >{t('host.chatCreate')}</MenuItemButton>
-                    <MenuItemButton
-                      icon={<IconEditOutlineRegular size={14} />}
-                      onSelect={() => { setCreateMenuOpen(false); focusEditor() }}
-                    >{t('host.manualEdit')}</MenuItemButton>
-                  </Menu>}
-                </span>
+                <CreationActions labels={{ create: t('host.create'), method: t('host.createMethod'),
+                  chat: t('host.chatCreate'), manual: t('host.manualEdit') }}
+                onAskAgent={onAskAgent}
+                onManual={focusEditor} />
               </div>}
             </div>
             <p className={css.intro}>{t('intro')}</p>

@@ -39,36 +39,24 @@ export const PERSONA_LOCALE = 'settings.persona'
 /** Required services (cordis fiber inject). */
 export const inject = ['slots', 'locale', 'remote', 'remote.settings', 'uiWorkspace']
 
+async function settingsValue<T>(request: Promise<{ ok: true; value: T } | { ok: false; error: { message: string } }>): Promise<T> {
+  const result = await request
+  if (!result.ok) throw new Error(result.error.message)
+  return result.value
+}
+
 /**
  * Register the fused memory and role surface.
  * @param ctx - client contribution lifetime.
  */
 export function apply(ctx: Context): void {
-  const source = new MemorySource({
-    describe: async () => {
-      const result = await ctx.remote.settings.describe()
-      if (!result.ok) throw new Error(result.error.message)
-      return result.value
-    },
-    write: async (ops, revision) => {
-      const result = await ctx.remote.settings.mutate('product-memory', ops, revision)
-      if (!result.ok) throw new Error(result.error.message)
-      return result.value
-    },
+  const operations = (namespace: 'product-memory' | 'product-persona'): ConstructorParameters<typeof MemorySource>[0] => ({
+    describe: () => settingsValue(ctx.remote.settings.describe()),
+    write: (ops, revision) => settingsValue(ctx.remote.settings.mutate(namespace, ops, revision)),
   })
+  const source = new MemorySource(operations('product-memory'))
   ctx.effect(() => () => { source.dispose() }, 'memory: source lifetime')
-  const personaSource = new PersonaSource({
-    describe: async () => {
-      const result = await ctx.remote.settings.describe()
-      if (!result.ok) throw new Error(result.error.message)
-      return result.value
-    },
-    write: async (ops, revision) => {
-      const result = await ctx.remote.settings.mutate('product-persona', ops, revision)
-      if (!result.ok) throw new Error(result.error.message)
-      return result.value
-    },
-  })
+  const personaSource = new PersonaSource(operations('product-persona'))
   ctx.effect(() => () => { personaSource.dispose() }, 'persona: source lifetime')
 
   // The model writes memory and the role through tools; keep the open page in

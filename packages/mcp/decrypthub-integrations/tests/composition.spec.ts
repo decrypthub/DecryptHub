@@ -545,7 +545,8 @@ it.each(['adh', 'idh'] as const)('routes each %s chat to its chosen device and r
     expect(result.isError).toBeFalsy()
     const body = result.content.find(block => block.type === 'text')
     if (body?.type !== 'text') throw new Error('Missing chat-scoped status')
-    return JSON.parse(body.text) as unknown
+    const value: unknown = JSON.parse(body.text)
+    return value
   }
   second.seen.length = 0
   await expect(read(a)).resolves.toMatchObject({ target: { name: 'first-app', state: 'bound' } })

@@ -1700,7 +1700,8 @@ describe('npm release workflows', () => {
   it('includes private product tarballs in installed verification without publishing them', () => {
     const pack = workflowJob(loadWorkflow('.github/workflows/release.yml'), 'pack')
     if (!Array.isArray(pack.steps)) throw new TypeError('pack must define steps')
-    const product = pack.steps.find(step => isRecord(step) && step.name === 'Pack private product dependencies for verification')
+    const steps: unknown[] = pack.steps
+    const product = steps.find(step => isRecord(step) && step.name === 'Pack private product dependencies for verification')
     if (!isRecord(product)) throw new TypeError('private product packing step is missing')
     expect(product.run).toContain('PRIVATE_PRODUCT_PACKAGE_DIRECTORIES')
     expect(product.run).toContain('./scripts/decrypthub-product.ts')
@@ -1708,7 +1709,7 @@ describe('npm release workflows', () => {
     expect(product.run).not.toContain('publish')
     expect(product.if).toBeUndefined()
     expect(product['continue-on-error']).toBeUndefined()
-    const verify = pack.steps.find(step => isRecord(step) && step.name === 'Verify packed install')
+    const verify = steps.find(step => isRecord(step) && step.name === 'Verify packed install')
     if (!isRecord(verify)) throw new TypeError('packed install verification step is missing')
     expect(verify.run).toBe('pnpm run release:verify-packed-install --family dsh --from dist/npm --from dist/npm-vendor --from dist/npm-landlock --from dist/npm-product')
     expect(verify.if).toBeUndefined()
@@ -1718,7 +1719,7 @@ describe('npm release workflows', () => {
       name: 'Pack release tarballs',
       run: 'pnpm run release:pack --family dsh --out dist/npm --concurrency 8',
     }))
-    const upload = pack.steps.find(step => isRecord(step) && step.uses === 'actions/upload-artifact@v7.0.1')
+    const upload = steps.find(step => isRecord(step) && step.uses === 'actions/upload-artifact@v7.0.1')
     expect(upload).toMatchObject({ with: { name: 'dsh-npm-tarballs', path: 'dist/npm/*' } })
     const publish = workflowJob(loadWorkflow('.github/workflows/release-publish.yml'), 'publish')
     expect(JSON.stringify(publish)).not.toContain('dist/npm-product')

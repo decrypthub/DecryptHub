@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Compétences et MCP",
+    "description": "Permet au modèle de créer et gérer des compétences et de configurer des serveurs MCP personnalisés et les composants officiels de DecryptHub. Ouvrez Compétences et MCP pour les gérer.",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -7,6 +7,8 @@ kind: "package-reference"
 
 [English](README.md) | 中文
 
+记忆与角色共用目录创建操作；记忆搜索及编辑器的焦点返回目标保持原有标记和行为。
+
 ## 概述
 
 贡献一个 `settings.section` 入口及对应主面板：默认展示记忆目录，标题旁「设定角色」在同一表面切换到角色编辑（可返回记忆）。记忆目录可列出、搜索、添加、编辑、删除 `product-memory` 条目；角色视图编辑 `product-persona` 文本。两者都通过 `ctx.remote.settings` 读写，因此设置页、设置文档与智能体自己的工具修改的是同一份持久数据，并共用同一套 revision 校验。优先走「让智能体记住 / 设置」，手动编辑作为备选。

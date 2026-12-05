@@ -7,7 +7,7 @@
  * @returns The same message keys with product-facing Harness names substituted.
  */
 export function productMessages<T extends Readonly<Record<string, string>>>(messages: T): T {
-  const title = process.env?.DSH_CLIENT_TITLE
+  const title = 'env' in process ? process.env.DSH_CLIENT_TITLE : undefined
   if (title === undefined || title === 'DeepSeek Harness') return messages
   return Object.fromEntries(Object.entries(messages).map(([key, value]) => [key,
     value.replaceAll(key === 'welcomeKeyDescription'

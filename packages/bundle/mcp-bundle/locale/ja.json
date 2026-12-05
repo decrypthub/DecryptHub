@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "スキルと MCP",
+    "description": "モデルがスキルを作成・管理し、カスタム MCP サーバーと DecryptHub 公式コンポーネントを設定できます。管理するには「スキルと MCP」を開いてください。",
+    "detail": "docs/DETAIL.md"
+  }
+}

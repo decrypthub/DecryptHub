@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Gedächtnis und Rolle",
+    "description": "Speichert das sitzungsübergreifende Gedächtnis und die Rolle, die die Antworten des Modells bestimmt. Öffnen Sie Gedächtnis und Rolle zum Bearbeiten.",
+    "detail": "docs/DETAIL.md"
+  }
+}

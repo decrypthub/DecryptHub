@@ -21,7 +21,7 @@ export class CommunityAccountSource {
     void bridge.get().then((state) => {
       this.receive(state)
       const current = this.store.getSnapshot().state
-      if (this.live && current?.phase === 'signed-in' && (current.profile?.avatarUrl === undefined || current.profile?.coins === null)) void this.run('refresh')
+      if (this.live && current?.phase === 'signed-in' && (current.profile?.avatarUrl === undefined || current.profile.coins === null)) void this.run('refresh')
     }, () => {
       if (this.store.getSnapshot().state === undefined) this.fail()
     })

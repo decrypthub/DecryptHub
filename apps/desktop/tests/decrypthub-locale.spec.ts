@@ -25,6 +25,6 @@ it('applies product naming without changing provider names, identifiers or place
 
 it('preserves upstream copy in a sandboxed preload without process.env', () => {
   const source = { heading: 'DeepSeek Harness' }
-  const actual = runInNewContext(`(${productMessages.toString()})(messages)`, { process: {}, messages: source })
+  const actual: unknown = runInNewContext(`(${productMessages.toString()})(messages)`, { process: {}, messages: source })
   expect(actual).toBe(source)
 })

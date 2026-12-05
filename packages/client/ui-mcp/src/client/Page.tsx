@@ -228,9 +228,12 @@ function McpEditor({ editor, existing, t, busy, close, save }: {
   const [jsonText, setJsonText] = useState('')
   const [jsonDirty, setJsonDirty] = useState(false)
   const [error, setError] = useState<'invalid' | 'saveError' | 'nameConflict'>()
-  const draftJson = (): string => JSON.stringify(config.transport === 'stdio'
-    ? { name, transport: 'stdio', command: config.command ?? '', args: JSON.parse(args || '[]') as unknown, ...(config.cwd ? { cwd: config.cwd } : {}), env: linesToEnv(env) }
-    : { name, transport: 'streamable-http', url: config.url ?? '', headers: JSON.parse(headers || '{}') as unknown }, null, 2)
+  const draftJson = (): string => {
+    const fields: unknown = JSON.parse(config.transport === 'stdio' ? args || '[]' : headers || '{}')
+    return JSON.stringify(config.transport === 'stdio'
+      ? { name, transport: 'stdio', command: config.command ?? '', args: fields, ...(config.cwd ? { cwd: config.cwd } : {}), env: linesToEnv(env) }
+      : { name, transport: 'streamable-http', url: config.url ?? '', headers: fields }, null, 2)
+  }
   const applyJson = (text: string): boolean => {
     let raw: unknown
     try { raw = JSON.parse(text) } catch { return false }
