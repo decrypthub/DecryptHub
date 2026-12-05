@@ -1,7 +1,7 @@
 {
   "name": "@deepseek-ai/dsh-memory-bundle",
   "description": "Default-on product memory and role definition with their management page",
-  "version": "0.2.2-rc.3",
+  "version": "0.2.2-rc.5",
   "icon": "./icon.svg",
   "type": "module",
   "main": "lib/index.js",

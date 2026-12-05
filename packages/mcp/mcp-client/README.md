@@ -205,6 +205,8 @@ Read these pages when the package-level contract is not enough. They move from t
 
 -----
 
+Product integrations can import `SERVER_NAME_PATTERN` and `assertTemplateSyntax` from the package entry to reuse name and credential-template validation without loading `src/*.ts`.
+
 <a id="model-experience"></a>
 ## Model Experience
 

@@ -123,13 +123,14 @@ describe('resolution work budget', () => {
     [316, 2786, 880_376],
     [317, 2786, 883_162],
     [320, 2836, 907_520],
+    [352, 3338, 1_174_976],
   ])('accepts the measured dual-release graph with %i packages and %i edges', (packages, edges, units) => {
     expect(assertResolutionWorkBudget({ dshPackagesPerVersion: packages, checkedDshEdges: edges }))
       .toBe(units)
   })
 
   it('accepts a graph exactly at the budget and rejects one internal edge above it', () => {
-    const packages = 320
+    const packages = 352
     const edgesAtBudget = Math.floor(MAX_RESOLUTION_WORK_UNITS / packages)
 
     expect(packages * edgesAtBudget).toBe(MAX_RESOLUTION_WORK_UNITS)

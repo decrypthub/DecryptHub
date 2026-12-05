@@ -1,7 +1,7 @@
 {
   "name": "@deepseek-ai/dsh-client-ui-brand-decrypthub",
   "description": "DecryptHub identity in the sidebar and conversation hero",
-  "version": "0.2.2-rc.3",
+  "version": "0.2.2-rc.5",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
