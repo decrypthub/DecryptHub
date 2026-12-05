@@ -1048,7 +1048,7 @@ export interface Config {
 
 ## `@deepseek-ai/dsh-decrypthub-integrations`
 
-- `inject`: `agents` · `tools` · `workingDirectory` · `mcpManager`
+- `inject`: `agents` · `tools` · `workingDirectory` · `mcpManager` · `mcpClientHost`
 - `refs`: `Volatile` (`@deepseek-ai/cosmokit`)
 - `source`: [`packages/mcp/decrypthub-integrations/src/index.ts:81`](../packages/mcp/decrypthub-integrations/src/index.ts)
 
@@ -2683,7 +2683,7 @@ export interface LspLocalServerConfig {
 ## `@deepseek-ai/dsh-mcp-client`
 
 - `inject`: `tools`
-- `source`: [`packages/mcp/mcp-client/src/index.ts:157`](../packages/mcp/mcp-client/src/index.ts)
+- `source`: [`packages/mcp/mcp-client/src/index.ts:136`](../packages/mcp/mcp-client/src/index.ts)
 
 ```ts config-catalog
 /** Configuration for one stdio or Streamable HTTP MCP server. */

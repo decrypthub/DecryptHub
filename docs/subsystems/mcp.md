@@ -37,6 +37,10 @@ Protocol negotiation follows the SDK's supported revisions; there is no product 
 
 The DecryptHub [component service](../../packages/mcp/decrypthub-components/README.md) additionally returns read-only [`ProductInstruction`](../../packages/mcp/decrypthub-components/src/types.ts) records. `name` identifies a built-in global section, `source` names its registry contribution, `body` is the uninterpolated text, and `state` distinguishes an active contribution, empty text and an absent section. These owner-only records neither describe a conversation's final prompt nor include runtime contexts, memory or variable values.
 
+`McpConnectionStatusHandle` observes one client Fiber: `current()` returns its latest `McpConnectionStatus`, `closure()` returns the latest generation’s cleanup result, and `onChange(callback)` subscribes synchronously and returns a disposer. A throwing observer is contained and logged. Final disposal detaches observers while retaining the last readable status.
+
+`McpConnectionToolCaller` is a Host-owned function for a fixed operation on one client’s current transport generation: `(name: string, args: Record<string, JsonValue>, signal: AbortSignal) => Promise<JsonValue>`. `ctx.mcpClientHost.connectionToolCallerOf` returns undefined until the supervisor supplies a caller; callers must recheck connection and lifetime before using a captured function.
+
 -----
 
 <a id="responsibilities-and-scope"></a>
@@ -356,6 +360,30 @@ Source: [`packages/mcp/mcp-account/src/index.ts`](../../packages/mcp/mcp-account
 Validates, mounts, probes, and authorizes MCP servers for the plugin that manages them.
 
 ```ts cordis-catalog
+/** Check the MCP server-name syntax without reserving a name.
+ * @param value - proposed server name.
+ * @returns whether the name matches the shared transport schemas.
+ */
+isValidServerName(value: string): boolean
+
+/** Validate a credential-template string without resolving a credential.
+ * @param value - literal or credential-template text.
+ * @param field - field path included in a validation failure.
+ */
+validateTemplate(value: string, field: string): void
+
+/** Read the stable status handle of one managed client.
+ * @param fiber - the client Fiber or its plugin handle.
+ * @returns the registered status handle, or undefined before registration.
+ */
+connectionStatusOf(fiber: Fiber): McpConnectionStatusHandle | undefined
+
+/** Read the current-generation tool caller for a fixed Host operation.
+ * @param fiber - the specific client Fiber providing the transport.
+ * @returns its supervisor-owned caller, or undefined before activation.
+ */
+connectionToolCallerOf(fiber: Fiber): McpConnectionToolCaller | undefined
+
 /**
  * Resolve a server configuration and refuse what an instance would refuse when it starts.
  * @param input - server configuration before defaults.

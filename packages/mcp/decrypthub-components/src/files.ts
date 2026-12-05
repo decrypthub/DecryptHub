@@ -242,8 +242,10 @@ export async function componentExecutable(command: string, pathValue: string): P
   const candidates = isAbsolute(command) ? [command] : pathValue.split(delimiter).filter(isAbsolute).flatMap(directory =>
     process.platform === 'win32' ? [join(directory, command), join(directory, `${command}.exe`), join(directory, `${command}.cmd`)] : [join(directory, command)])
   for (const path of candidates) {
-    try { await fs.access(path, constants.X_OK); if ((await fs.stat(path)).isFile()) return path }
-    catch (_error) { /* Unavailable PATH candidates are not installations. */ }
+    try { await fs.access(path, constants.X_OK) } catch (_error) { continue }
+    let stat: Awaited<ReturnType<typeof fs.stat>>
+    try { stat = await fs.stat(path) } catch (_error) { continue }
+    if (stat.isFile()) return path
   }
   return null
 }

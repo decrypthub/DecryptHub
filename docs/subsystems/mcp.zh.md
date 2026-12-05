@@ -37,6 +37,10 @@ Web 与 Desktop profile 还统一挂载一次 [MCP 服务器管理器](../../pac
 
 DecryptHub [组件服务](../../packages/mcp/decrypthub-components/README.zh.md)还返回只读 [`ProductInstruction`](../../packages/mcp/decrypthub-components/src/types.ts)：`name` 标识内置全局片段，`source` 标识注册来源，`body` 是插值前正文，`state` 区分已贡献、正文为空与片段不存在。记录仅供所有者查看，不表示某次对话的最终提示词，不包含运行时上下文、记忆或变量值。
 
+`McpConnectionStatusHandle` 观测单个客户端 Fiber：`current()` 返回最新的 `McpConnectionStatus`，`closure()` 返回最近一代连接的清理结果，`onChange(callback)` 同步订阅并返回取消订阅函数。抛出异常的观察者会被隔离并记录。最终销毁会移除观察者，同时保留最后可读的状态。
+
+`McpConnectionToolCaller` 是 Host 为单个客户端当前传输代次的固定操作持有的函数：`(name: string, args: Record<string, JsonValue>, signal: AbortSignal) => Promise<JsonValue>`。监督器尚未提供调用器时，`ctx.mcpClientHost.connectionToolCallerOf` 返回 undefined；使用已捕获的函数前，调用方必须重新检查连接及其生命周期。
+
 -----
 
 <a id="responsibilities-and-scope"></a>
@@ -356,6 +360,30 @@ Source: [`packages/mcp/mcp-account/src/index.ts`](../../packages/mcp/mcp-account
 Validates, mounts, probes, and authorizes MCP servers for the plugin that manages them.
 
 ```ts cordis-catalog
+/** Check the MCP server-name syntax without reserving a name.
+ * @param value - proposed server name.
+ * @returns whether the name matches the shared transport schemas.
+ */
+isValidServerName(value: string): boolean
+
+/** Validate a credential-template string without resolving a credential.
+ * @param value - literal or credential-template text.
+ * @param field - field path included in a validation failure.
+ */
+validateTemplate(value: string, field: string): void
+
+/** Read the stable status handle of one managed client.
+ * @param fiber - the client Fiber or its plugin handle.
+ * @returns the registered status handle, or undefined before registration.
+ */
+connectionStatusOf(fiber: Fiber): McpConnectionStatusHandle | undefined
+
+/** Read the current-generation tool caller for a fixed Host operation.
+ * @param fiber - the specific client Fiber providing the transport.
+ * @returns its supervisor-owned caller, or undefined before activation.
+ */
+connectionToolCallerOf(fiber: Fiber): McpConnectionToolCaller | undefined
+
 /**
  * Resolve a server configuration and refuse what an instance would refuse when it starts.
  * @param input - server configuration before defaults.

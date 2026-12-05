@@ -48,14 +48,6 @@ export interface Config {
   /** Shutdown grace period for browser maintenance processes. */
   processGraceMs: number
 }
-/** Validated component deployment configuration. */
-export const Config = Schema.object({
-  directory: Schema.string().required(), bundledWdhEntry: Schema.string().default(''), pythonCommand: Schema.string().default('python3'),
-  componentFeed: Schema.string().default(''),
-  requestTimeoutMs: Schema.number().min(1).default(20_000), downloadTimeoutMs: Schema.number().min(1).default(600_000),
-  processGraceMs: Schema.number().min(1).default(3000),
-})
-
 /** Trusted in-process command resolution for an official MCP connection. */
 export interface ComponentRuntime {
   command: string
@@ -95,7 +87,13 @@ type ObservedWdh = { view: WdhConnectionView; readCapture: WdhCaptureReader | un
 
 /** One owner of official installations; the MCP client remains the transport owner. */
 export class DecryptHubComponents extends TypertRemoteService {
-  static Config = Config
+  /** Validated component deployment configuration. */
+  static Config = Schema.object({
+    directory: Schema.string().required(), bundledWdhEntry: Schema.string().default(''), pythonCommand: Schema.string().default('python3'),
+    componentFeed: Schema.string().default(''),
+    requestTimeoutMs: Schema.number().min(1).default(20_000), downloadTimeoutMs: Schema.number().min(1).default(600_000),
+    processGraceMs: Schema.number().min(1).default(3000),
+  })
   static inject = ['settings', 'agents', 'mcpManager', 'mcpClientHost', 'subprocess', 'storageDomain']
   private readonly files: ComponentFiles
   private readonly feed: URL | undefined
@@ -682,6 +680,14 @@ export class DecryptHubComponents extends TypertRemoteService {
     return this.snapshot()
   }
 
+  private async disableRemovedIntegration(id: ComponentId): Promise<void> {
+    const namespace = this.ctx.settings.describe({ redactSecrets: true }).find(row => row.ns === 'decrypthub-integrations')
+    const enabled = z.object({ [id]: z.object({ enabled: z.boolean() }).loose() }).loose().safeParse(namespace?.value)
+    if (namespace && enabled.success && enabled.data[id]?.enabled === true) {
+      await this.ctx.settings.mutate('decrypthub-integrations', [{ op: 'set', path: [id, 'enabled'], value: false }], namespace.revision)
+    }
+  }
+
   /** Remove a managed official installation; packaged WDH remains when the deployment ships one.
    * @param id - component identity.
    * @returns updated local state after the activation pointer moves.
@@ -695,11 +701,7 @@ export class DecryptHubComponents extends TypertRemoteService {
     await this.files.uninstall(id)
     if (id === 'wdh') this.browser = { state: 'unchecked', version: null }
     try {
-      const namespace = this.ctx.settings.describe({ redactSecrets: true }).find(row => row.ns === 'decrypthub-integrations')
-      const enabled = z.object({ [id]: z.object({ enabled: z.boolean() }).loose() }).loose().safeParse(namespace?.value)
-      if (namespace && enabled.success && enabled.data[id]?.enabled === true) {
-        await this.ctx.settings.mutate('decrypthub-integrations', [{ op: 'set', path: [id, 'enabled'], value: false }], namespace.revision)
-      }
+      await this.disableRemovedIntegration(id)
     } catch (_error) {
       // Settings may be unavailable; the installation pointer is already cleared.
     }

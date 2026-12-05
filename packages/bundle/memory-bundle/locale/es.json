@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Memoria y rol",
+    "description": "Conserva la memoria que el modelo usa entre sesiones y el rol que define sus respuestas. Abre Memoria y rol para editarlos.",
+    "detail": "docs/DETAIL.md"
+  }
+}

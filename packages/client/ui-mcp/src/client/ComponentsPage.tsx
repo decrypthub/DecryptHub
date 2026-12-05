@@ -451,6 +451,24 @@ function ComponentEditor({
     }
     if (await persist(config)) closeAfterSave()
   }
+  const componentStatus = (showError: boolean) => <>
+    <div className={css.componentHeader}>
+      <span className={css.muted}>{t('official.version')}</span>
+      <strong className={css.componentVersion}>{id === 'wdh' ? component.installed?.version ?? t('official.missing') : componentVersionLabel(component, t('official.missing'))}</strong>
+      <div className={css.componentActions}>
+        {canInstall && <Button size="sm" variant={component.installed ? 'outline' : 'primary'} disabled={busy} onClick={() => { onConfirm({ kind: 'install', component }) }}>{t(component.installed ? 'official.update' : 'official.install')}</Button>}
+        {component.previousVersion && <Button size="sm" variant="outline" disabled={busy} onClick={() => { onConfirm({ kind: 'rollback', component }) }}>{t('official.rollback')} · {component.previousVersion}</Button>}
+        {canRemove && <Button size="sm" variant="outline" disabled={busy} onClick={() => { onConfirm({ kind: 'uninstall', component }) }}>{t('official.remove')}</Button>}
+        {pending(component) && <Button size="sm" disabled={state.busy} onClick={cancelInstall}>{t('cancel')}</Button>}
+      </div>
+    </div>
+    {component.catalogError && <p role="alert" className={css.muted}>{t('official.catalogFailed')}</p>}
+    {(pending(component) || component.operation?.phase === 'failed') && component.operation && <div className={css.operation} role="status">
+      <span>{t(`official.progress.${component.operation.phase}`)}</span>
+      {component.operation.total > 0 && pending(component) && <progress aria-label={t(`official.progress.${component.operation.phase}`)} max={component.operation.total} value={component.operation.received} />}
+      {showError && component.operation.error && <span className={css.error}>{component.operation.error}</span>}
+    </div>}
+  </>
   return <Modal className={css.dialog ?? ''} open title={`${id.toUpperCase()} · ${t(`official.${id}`)}`} closeLabel={t('close')} onClose={() => { if (!busy) close() }}
     footer={id === 'wdh'
       ? <><Button disabled={busy} onClick={close}>{t('close')}</Button><Button variant="primary" disabled={busy || !writable} onClick={() => { void submit() }}>{t('save')}</Button></>
@@ -468,22 +486,7 @@ function ComponentEditor({
       {!raw && <>
         {id === 'wdh' ? <>
           <section className={css.editorSection} aria-label={t('official.sectionStatus')}>
-            <div className={css.componentHeader}>
-              <span className={css.muted}>{t('official.version')}</span>
-              <strong className={css.componentVersion}>{component.installed?.version ?? t('official.missing')}</strong>
-              <div className={css.componentActions}>
-                {canInstall && <Button size="sm" variant={component.installed ? 'outline' : 'primary'} disabled={busy} onClick={() => { onConfirm({ kind: 'install', component }) }}>{t(component.installed ? 'official.update' : 'official.install')}</Button>}
-                {component.previousVersion && <Button size="sm" variant="outline" disabled={busy} onClick={() => { onConfirm({ kind: 'rollback', component }) }}>{t('official.rollback')} · {component.previousVersion}</Button>}
-                {canRemove && <Button size="sm" variant="outline" disabled={busy} onClick={() => { onConfirm({ kind: 'uninstall', component }) }}>{t('official.remove')}</Button>}
-                {pending(component) && <Button size="sm" disabled={state.busy} onClick={cancelInstall}>{t('cancel')}</Button>}
-              </div>
-            </div>
-            {component.catalogError && <p role="alert" className={css.muted}>{t('official.catalogFailed')}</p>}
-            {(pending(component) || component.operation?.phase === 'failed') && component.operation && <div className={css.operation} role="status">
-              <span>{t(`official.progress.${component.operation.phase}`)}</span>
-              {component.operation.total > 0 && pending(component) && <progress aria-label={t(`official.progress.${component.operation.phase}`)} max={component.operation.total} value={component.operation.received} />}
-              {component.operation.error && <span className={css.error}>{component.operation.error}</span>}
-            </div>}
+            {componentStatus(true)}
           </section>
           {toolsSection()}
           <section className={css.editorSection} aria-label={t('official.sectionKernel')}>
@@ -512,21 +515,7 @@ function ComponentEditor({
           </section>
         </> : <>
           <div className={css.editorBlock}>
-            <div className={css.componentHeader}>
-              <span className={css.muted}>{t('official.version')}</span>
-              <strong className={css.componentVersion}>{componentVersionLabel(component, t('official.missing'))}</strong>
-              <div className={css.componentActions}>
-                {canInstall && <Button size="sm" variant={component.installed ? 'outline' : 'primary'} disabled={busy} onClick={() => { onConfirm({ kind: 'install', component }) }}>{t(component.installed ? 'official.update' : 'official.install')}</Button>}
-                {component.previousVersion && <Button size="sm" variant="outline" disabled={busy} onClick={() => { onConfirm({ kind: 'rollback', component }) }}>{t('official.rollback')} · {component.previousVersion}</Button>}
-                {canRemove && <Button size="sm" variant="outline" disabled={busy} onClick={() => { onConfirm({ kind: 'uninstall', component }) }}>{t('official.remove')}</Button>}
-                {pending(component) && <Button size="sm" disabled={state.busy} onClick={cancelInstall}>{t('cancel')}</Button>}
-              </div>
-            </div>
-            {component.catalogError && <p role="alert" className={css.muted}>{t('official.catalogFailed')}</p>}
-            {(pending(component) || component.operation?.phase === 'failed') && component.operation && <div className={css.operation} role="status">
-              <span>{t(`official.progress.${component.operation.phase}`)}</span>
-              {component.operation.total > 0 && pending(component) && <progress aria-label={t(`official.progress.${component.operation.phase}`)} max={component.operation.total} value={component.operation.received} />}
-            </div>}
+            {componentStatus(false)}
           </div>
           {toolsSection()}
           {device && <section className={css.editorSection} aria-label={t('official.devices')}>

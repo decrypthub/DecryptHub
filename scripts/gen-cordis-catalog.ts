@@ -344,6 +344,8 @@ export const LINK_MAP: Readonly<Record<string, string>> = {
   WdhCaptureDetail: 'mcp.md',
   WdhCaptureSelection: 'mcp.md',
   McpConnectionStatus: 'mcp.md',
+  McpConnectionStatusHandle: 'mcp.md',
+  McpConnectionToolCaller: 'mcp.md',
   AuthenticationProvider: '../../packages/client/connection/README.md#browser-authentication-and-request-trust',
   PeerId: 'typert.md',
   Principal: 'typert.md',

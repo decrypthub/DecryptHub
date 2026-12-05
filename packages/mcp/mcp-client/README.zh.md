@@ -205,7 +205,7 @@ SDK 通过旧版通知或现代协议订阅接收工具列表变化。监督器�
 
 -----
 
-产品集成可从包主入口导入 `SERVER_NAME_PATTERN` 和 `assertTemplateSyntax`，复用名称与凭据模板校验，无需加载 `src/*.ts`。
+产品集成通过 `ctx.mcpClientHost.isValidServerName` 和 `validateTemplate` 复用校验，通过 `connectionStatusOf` 和 `connectionToolCallerOf` 读取单个客户端的观测。插件入口导出 Host 服务，不导出独立的校验或传输观测辅助函数。
 
 <a id="model-experience"></a>
 ## 模型体验

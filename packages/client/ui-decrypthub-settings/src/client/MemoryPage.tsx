@@ -2,12 +2,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import clsx from 'clsx'
 import {
-  Button, IconChevronDownOutlineRegular, IconCloseOutlineRegular, IconEditOutlineRegular,
-  IconLayersOutlineRegular, IconPlusOutlineRegular, IconSearchOutlineRegular, IconTrashOutlineRegular,
-  Input, Menu, MenuItemButton, Modal, ReferenceIconRegular, relativeTime, StateDot,
+  Button, IconCloseOutlineRegular, IconEditOutlineRegular,
+  IconLayersOutlineRegular, IconTrashOutlineRegular,
+  Modal, relativeTime, StateDot,
 } from '@deepseek-ai/dsh-client-ui-primitives'
 import type { HostObservable, InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
 import type { MemoryEntryView, MemorySnapshot, MemorySource } from './source.ts'
+import { CreationActions, CatalogSearch } from './CatalogActions.tsx'
 import css from './Page.module.css'
 
 /** Observation, settings writes, and the optional session handoff for agent-authored memories. */
@@ -70,7 +71,6 @@ export function MemoryContent({ useMemory, source, onAskAgent, onSetPersona, t }
   const [scopeFilter, setScopeFilter] = useState<ScopeFilter>('all')
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [creating, setCreating] = useState(false)
-  const [createMenuOpen, setCreateMenuOpen] = useState(false)
   const [draftText, setDraftText] = useState('')
   const [draftScope, setDraftScope] = useState('user')
   const [busy, setBusy] = useState(false)
@@ -78,7 +78,6 @@ export function MemoryContent({ useMemory, source, onAskAgent, onSetPersona, t }
   const [deleteConfirm, setDeleteConfirm] = useState(false)
   const [now, setNow] = useState(() => Date.now())
   const rowRef = useRef<HTMLButtonElement | null>(null)
-  const createTriggerRef = useRef<HTMLButtonElement>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)
   const detailRef = useRef<HTMLElement>(null)
 
@@ -216,73 +215,42 @@ export function MemoryContent({ useMemory, source, onAskAgent, onSetPersona, t }
     }
   }
 
+  const closeOnEscape = (event: React.KeyboardEvent<HTMLElement>): void => {
+    if (event.key !== 'Escape' || event.defaultPrevented || deleteConfirm || !detailOpen) return
+    event.preventDefault()
+    event.stopPropagation()
+    closeDetails()
+  }
+
+  const heading = (
+    <div className={css.pageHeading}>
+      <h1 ref={headingRef} tabIndex={-1}>{t('title')}</h1>
+      <div className={css.creationActions}>
+        <CreationActions labels={{ create: t('host.create'), method: t('host.createMethod'),
+          chat: t('host.chatCreate'), manual: t('host.manualCreate') }}
+        onAskAgent={onAskAgent === undefined ? undefined : askAgent}
+        onManual={openCreate} />
+        {onSetPersona !== undefined && <Button
+          size="sm"
+          className={css.headerAction}
+          icon={<IconEditOutlineRegular size={13} />}
+          onClick={onSetPersona}
+        >{t('host.setPersona')}</Button>}
+      </div>
+    </div>
+  )
+
   return (
     <section
       className={clsx(css.page, detailOpen && css.hasDetails)}
       aria-label={t('title')}
       data-testid="memory-manager-page"
-      onKeyDown={(event) => {
-        if (event.key !== 'Escape' || event.defaultPrevented || deleteConfirm || !detailOpen) return
-        event.preventDefault()
-        event.stopPropagation()
-        closeDetails()
-      }}
+      onKeyDown={closeOnEscape}
     >
       <div className={css.listPane}>
         <div className={css.pageScroll}>
           <div className={css.pageContent}>
-            <div className={css.pageHeading}>
-              <h1 ref={headingRef} tabIndex={-1}>{t('title')}</h1>
-              <div className={css.creationActions}>
-                <span className={css.createGroup} role="group" aria-label={t('host.create')}>
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    className={clsx(css.headerAction, onAskAgent !== undefined && css.createPrimary)}
-                    icon={<IconPlusOutlineRegular size={13} />}
-                    onClick={() => {
-                      if (onAskAgent !== undefined) askAgent()
-                      else openCreate(null)
-                    }}
-                  >{t('host.create')}</Button>
-                  {onAskAgent !== undefined && <Menu
-                    open={createMenuOpen}
-                    onClose={() => { setCreateMenuOpen(false) }}
-                    align="end"
-                    portal
-                    autoFocus
-                    listClassName={css.createMenu}
-                    anchor={<Button
-                      ref={createTriggerRef}
-                      variant="primary"
-                      size="sm"
-                      className={css.createMore}
-                      aria-label={t('host.createMethod')}
-                      aria-haspopup="menu"
-                      aria-expanded={createMenuOpen}
-                      onClick={() => { setCreateMenuOpen(value => !value) }}
-                    >
-                      <IconChevronDownOutlineRegular size={12} />
-                    </Button>}
-                  >
-                    <MenuItemButton
-                      icon={<ReferenceIconRegular kind="session" size={14} />}
-                      onSelect={() => { setCreateMenuOpen(false); askAgent() }}
-                    >{t('host.chatCreate')}</MenuItemButton>
-                    <MenuItemButton
-                      icon={<IconEditOutlineRegular size={14} />}
-                      onSelect={() => { setCreateMenuOpen(false); openCreate(createTriggerRef.current) }}
-                    >{t('host.manualCreate')}</MenuItemButton>
-                  </Menu>}
-                </span>
-                {onSetPersona !== undefined && <Button
-                  size="sm"
-                  className={css.headerAction}
-                  icon={<IconEditOutlineRegular size={13} />}
-                  onClick={onSetPersona}
-                >{t('host.setPersona')}</Button>}
-              </div>
-            </div>
+            {heading}
             <p className={css.intro}>{t('intro')}</p>
             <div className={css.filters}>
               <div className={css.filterTabs} role="group" aria-label={t('scopeFilter.label')}>
@@ -299,21 +267,8 @@ export function MemoryContent({ useMemory, source, onAskAgent, onSetPersona, t }
                 ))}
               </div>
             </div>
-            <div className={css.searchTools}>
-              <div className={css.searchField}>
-                <Input
-                  type="search"
-                  icon={<IconSearchOutlineRegular />}
-                  aria-label={t('search.label')}
-                  placeholder={t('search.placeholder')}
-                  value={search}
-                  onChange={(event) => { setSearch(event.target.value) }}
-                />
-                {search !== '' && <Button size="sm" className={css.searchClear} aria-label={t('search.clear')} onClick={() => { setSearch('') }}>
-                  <IconCloseOutlineRegular />
-                </Button>}
-              </div>
-            </div>
+            <CatalogSearch value={search} onChange={setSearch} labels={{ label: t('search.label'),
+              placeholder: t('search.placeholder'), clear: t('search.clear') }} />
             <div className={css.list}>
               {!snapshot.loaded && <div className={css.empty} role="status" aria-label={t('list.loading')}>
                 <StateDot state="ongoing" />

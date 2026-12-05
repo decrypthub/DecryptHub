@@ -7,6 +7,7 @@ import { mkdtemp, readFile, realpath, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it, onTestFinished } from 'vitest'
+import { z } from 'zod'
 import { probeTools } from '../src/tool-probe.ts'
 
 const server = `
@@ -51,8 +52,9 @@ it('initializes and lists through the manager-owned host without mounting a serv
   const args = ['--input-type=commonjs', '-e', server]
   const env = { PROBE_FIXTURE_VALUE: '${credential:fixture-literal}' }
   expect(await probeTools(ctx, process.execPath, home, args, env)).toEqual(['fixture-ping'])
-  const events: Array<{ pid: number; method: string; cwd: string; value: string }> =
-    (await readFile(join(home, 'probe-events.jsonl'), 'utf8')).trim().split('\n').map(line => JSON.parse(line))
+  const eventSchema = z.object({ pid: z.number(), method: z.string(), cwd: z.string(), value: z.string() })
+  const events = (await readFile(join(home, 'probe-events.jsonl'), 'utf8')).trim().split('\n')
+    .map(line => eventSchema.parse(JSON.parse(line)))
   const listing = events.findIndex(event => event.method === 'tools/list')
   expect(listing).toBeGreaterThan(0)
   expect(events.slice(0, listing)).toContainEqual(expect.objectContaining({

@@ -73,7 +73,7 @@ async function mockPlatform() {
 }
 
 describe.skipIf(!existsSync(builtHost))('built Desktop welcome flow', () => {
-  it('persists explicit API keys and browser account login independently across Host restarts', async () => {
+  it.each([false, true])('persists API keys across Host restarts with upstream browser account enabled=%s', async (accountEnabled) => {
     const root = mkdtempSync(join(tmpdir(), 'dsh-desktop-welcome-'))
     let host: DesktopHostProcess | undefined
     const platform = await mockPlatform()
@@ -82,7 +82,7 @@ describe.skipIf(!existsSync(builtHost))('built Desktop welcome flow', () => {
       const nodeBin = join(root, 'runtime/primary-runtime/dependencies/node/bin')
       mkdirSync(nodeBin, { recursive: true })
       cpSync(process.execPath, join(nodeBin, process.platform === 'win32' ? 'node.exe' : 'node'))
-      writeFileSync(join(paths.profile, 'cordis.patch.yml'), `- id: webserver\n  config:\n    host: 127.0.0.1\n    port: 0\n- id: deepseek-account\n  config:\n${process.platform === 'linux' ? '    desktopPlatform: darwin\n' : ''}    platformOrigin: ${platform.origin}\n    harnessOrigin: ${platform.origin}\n    allowLoopbackHttp: true\n    requestHeaders:\n      Cookie: test_gate=synthetic\n`)
+      writeFileSync(join(paths.profile, 'cordis.patch.yml'), `- id: webserver\n  config:\n    host: 127.0.0.1\n    port: 0\n- id: deepseek-account\n  disabled: ${String(!accountEnabled)}\n  config:\n    desktopPlatform: ${process.platform === 'win32' ? 'win32' : 'darwin'}\n    platformOrigin: ${platform.origin}\n    harnessOrigin: ${platform.origin}\n    allowLoopbackHttp: true\n    requestHeaders:\n      Cookie: test_gate=synthetic\n`)
       let backend: DesktopWelcomeBackend
       let hostOrigin = ''
       const restart = async (): Promise<void> => {
@@ -91,7 +91,7 @@ describe.skipIf(!existsSync(builtHost))('built Desktop welcome flow', () => {
           process.env, undefined, join(root, 'runtime', 'primary-runtime'))
         const { url, authenticationCookie } = await host.start()
         hostOrigin = new URL(url).origin
-        backend = connectDesktopWelcome(url, authenticationCookie)
+        backend = connectDesktopWelcome(url, authenticationCookie, fetch, { accountEnabled })
       }
       const status = async () => backend.read()
       const fingerprint = (): string => createHash('sha256')
@@ -109,6 +109,10 @@ describe.skipIf(!existsSync(builtHost))('built Desktop welcome flow', () => {
       expect(await status()).toMatchObject({ hasApiKey: true, localePreference: 'zh' })
       await restart()
       expect(await status()).toMatchObject({ hasApiKey: true })
+      if (!accountEnabled) {
+        expect((await status()).loggedIn).toBe(false)
+        return
+      }
       await backend!.account.start(desktopClientMetadata('en'))
       await expect.poll(async () => (await backend!.account.state()).attempt?.phase).toBe('waiting-browser')
       expect(new URL(platform.callback()).origin).toBe(hostOrigin)

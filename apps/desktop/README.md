@@ -6,6 +6,8 @@ description: "Desktop runs the Harness workspace in a native application. This r
 
 English | [中文](README.zh.md)
 
+Sandboxed welcome preloads preserve the upstream dictionary when `process.env` is unavailable. Built welcome-flow tests cover the product default with the upstream browser-account plugin disabled and an explicit opt-in of that plugin; both retain API-key persistence checks.
+
 ## Summary
 
 Desktop runs the Harness workspace in a native application. This reference covers application behavior, development and integration; the packaging, Windows signing and publication guides own build and release operations.

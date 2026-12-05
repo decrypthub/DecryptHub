@@ -49,16 +49,8 @@ function mount(ctx: Context): void {
     return result.value
   }
   const source = new McpSource({
-    describe: async () => {
-      const result = await ctx.remote.settings.describe()
-      if (!result.ok) throw new Error(result.error.message)
-      return result.value
-    },
-    write: async (ops, revision) => {
-      const result = await ctx.remote.settings.mutate('mcp-manager', ops, revision)
-      if (!result.ok) throw new Error(result.error.message)
-      return result.value
-    },
+    describe: () => confirmed(ctx.remote.settings.describe()),
+    write: (ops, revision) => confirmed(ctx.remote.settings.mutate('mcp-manager', ops, revision)),
     credential: async (ref, value) => {
       const result = await ctx.remote.credentials.set(ref, value)
       if (!result.ok) throw new Error(result.error.message)

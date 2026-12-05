@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Memória e função",
+    "description": "Mantém a memória usada entre sessões e a função que orienta as respostas do modelo. Abra Memória e função para editar ambas.",
+    "detail": "docs/DETAIL.md"
+  }
+}

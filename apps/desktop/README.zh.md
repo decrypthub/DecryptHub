@@ -6,6 +6,8 @@ description: "Desktop 在原生应用中运行 Harness 工作区。本参考文�
 
 [English](README.md) | 中文
 
+沙盒欢迎页 preload 在无法访问 `process.env` 时保留上游词典。构建后的欢迎流程测试分别覆盖产品默认关闭上游浏览器账号插件和显式启用该插件的组合，两者都验证 API Key 持久化。
+
 ## 概述
 
 Desktop 在原生应用中运行 Harness 工作区。本参考文档说明应用行为、开发与集成；打包、Windows 签名和发布指南分别维护构建与发布操作。

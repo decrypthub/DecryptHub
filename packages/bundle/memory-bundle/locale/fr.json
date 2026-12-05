@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Mémoire et rôle",
+    "description": "Conserve la mémoire utilisée entre les sessions et le rôle qui définit les réponses du modèle. Ouvrez Mémoire et rôle pour les modifier.",
+    "detail": "docs/DETAIL.md"
+  }
+}

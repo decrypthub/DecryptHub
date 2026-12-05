@@ -7,15 +7,32 @@ interface Exception {
   reason: string
 }
 
+const productDesktopTools: readonly Exception[] = [
+  ...['decrypthub_status', 'product_runtime', 'session_list', 'session_read'].map(tool => ({
+    tool, side: 'desktop' as const,
+    reason: 'The DecryptHub Web overlay mounts product runtime and session providers; the upstream SDK profile does not mount them.',
+  })),
+  ...['memory_delete', 'memory_list', 'memory_write'].map(tool => ({
+    tool, side: 'desktop' as const,
+    reason: 'The default DecryptHub Web memory bundle owns product memory tools; the upstream SDK profile does not include that bundle.',
+  })),
+  ...['skill_create', 'skill_delete', 'skill_list'].map(tool => ({
+    tool, side: 'desktop' as const,
+    reason: 'The default DecryptHub Web MCP bundle owns skill-management tools; the upstream SDK profile does not include that bundle.',
+  })),
+]
+
 /** Intentional product differences; obsolete entries fail alongside undeclared differences. */
 export const toolParityExceptions: Record<ToolMode, readonly Exception[]> = {
   standard: [
+    ...productDesktopTools,
     { tool: 'list_subagent_models', side: 'desktop',
       reason: 'Desktop enables subagent model discovery; SDK delegation inherits the caller model by default.' },
     { tool: 'cordis_inspect', side: 'desktop',
       reason: 'Web exposes inspection of its Host and connected Client runtime; the SDK profile does not compose the Cordis inspection providers.' },
   ],
   ptc: [
+    ...productDesktopTools,
     { tool: 'list_subagent_models', side: 'desktop',
       reason: 'Desktop enables subagent model discovery; SDK delegation inherits the caller model by default.' },
     { tool: 'plugin_manager', side: 'sdk',

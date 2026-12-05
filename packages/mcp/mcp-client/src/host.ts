@@ -6,7 +6,7 @@
  * @module
  */
 
-import { Service, type Context } from '@deepseek-ai/cordis'
+import { Service, type Context, type Fiber } from '@deepseek-ai/cordis'
 import * as McpClient from './index.ts'
 import type { Config, StreamableHttpConfig } from './index.ts'
 import { hasOAuthWithAuthorizationHeader, SERVER_NAME_PATTERN, StdioSchema, StreamableHttpSchema } from './config.ts'
@@ -18,7 +18,7 @@ import type { McpOAuthConfig } from './oauth-options.ts'
 import { probeServer } from './probe.ts'
 import type { McpProbeOptions } from './probe.ts'
 import { connectionStatusIn } from './status.ts'
-import type { McpConnectionStatusHandle } from './status.ts'
+import type { McpConnectionStatusHandle, McpConnectionToolCaller } from './status.ts'
 import { assertTemplateSyntax } from './templates.ts'
 import type { McpCloseResult, McpProbeResult } from './types.ts'
 
@@ -56,6 +56,30 @@ export class McpClientHost extends Service {
     super(ctx, 'mcpClientHost')
     this.ownerContext = ctx
   }
+
+  /** Check the MCP server-name syntax without reserving a name.
+   * @param value - proposed server name.
+   * @returns whether the name matches the shared transport schemas.
+   */
+  isValidServerName(value: string): boolean { return SERVER_NAME_PATTERN.test(value) }
+
+  /** Validate a credential-template string without resolving a credential.
+   * @param value - literal or credential-template text.
+   * @param field - field path included in a validation failure.
+   */
+  validateTemplate(value: string, field: string): void { assertTemplateSyntax(value, field) }
+
+  /** Read the stable status handle of one managed client.
+   * @param fiber - the client Fiber or its plugin handle.
+   * @returns the registered status handle, or undefined before registration.
+   */
+  connectionStatusOf(fiber: Fiber): McpConnectionStatusHandle | undefined { return connectionStatusIn(fiber) }
+
+  /** Read the current-generation tool caller for a fixed Host operation.
+   * @param fiber - the specific client Fiber providing the transport.
+   * @returns its supervisor-owned caller, or undefined before activation.
+   */
+  connectionToolCallerOf(fiber: Fiber): McpConnectionToolCaller | undefined { return connectionStatusIn(fiber)?.callTool }
 
   /**
    * Resolve a server configuration and refuse what an instance would refuse when it starts.

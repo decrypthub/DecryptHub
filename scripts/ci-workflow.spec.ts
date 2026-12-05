@@ -15,6 +15,36 @@ const runnerPrivatePnpmDestination = /^\$\{\{ runner\.temp \}\}\/setup-pnpm-\$\{
 const nativeWindowsPnpmDestination = '${{ runner.temp }}/setup-pnpm-js-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}'
 
 describe('CI workflow', () => {
+  it('uses standard hosted runners outside the upstream organization without changing failover routing', () => {
+    let checked = 0
+    for (const [filename, variable, upstream, standard] of [
+      ['ci.yml', 'DSH_CI_FAILOVER_LINUX', 'dsh-ubuntu-24-04-16core', 'ubuntu-24.04'],
+      ['ci-windows.yml', 'DSH_CI_FAILOVER_WINDOWS', 'dsh-windows-2025-16core', 'windows-2025'],
+    ] as const) {
+      const workflow = loadWorkflow(`.github/workflows/${filename}`)
+      if (!isRecord(workflow.jobs)) throw new TypeError(`${filename} must define jobs`)
+      for (const job of Object.values(workflow.jobs)) {
+        if (!isRecord(job) || typeof job['runs-on'] !== 'string' || !job['runs-on'].includes(upstream)) continue
+        const evaluate = (repository: string, mode: string, login = 'maintainer'): unknown => evaluateRunsOn(job['runs-on'], {
+          vars: { [variable]: mode },
+          fromJSON: JSON.parse,
+          github: { repository, event: { pull_request: { user: { login } } } },
+        })
+        for (const mode of ['', 'hosted', 'unexpected']) {
+          expect(evaluate('deepseek-ai/deepseek-harness', mode)).toBe(upstream)
+          expect(evaluate('decrypthub/DecryptHub', mode)).toBe(standard)
+        }
+        expect(evaluate('decrypthub/DecryptHub', 'selfhosted', 'dependabot[bot]')).toBe(standard)
+        expect(evaluate('decrypthub/DecryptHub', 'blacksmith')).toMatch(/^blacksmith-/)
+        expect(evaluate('decrypthub/DecryptHub', 'selfhosted')).toEqual(variable === 'DSH_CI_FAILOVER_LINUX'
+          ? ['self-hosted', 'linux', 'x64', 'vm-backup']
+          : ['self-hosted', 'dsh-win-ci', 'windows'])
+        checked++
+      }
+    }
+    expect(checked).toBe(8)
+  })
+
   it('keeps at most eleven worker jobs active across PR workflows while Python runtime targets follow the SDK suite', () => {
     const ci = loadWorkflow('.github/workflows/ci.yml')
     const ciWindows = loadWorkflow('.github/workflows/ci-windows.yml')
@@ -601,7 +631,7 @@ describe('CI workflow', () => {
       return evaluateRunsOn(expression, {
         vars,
         fromJSON: JSON.parse,
-        github: { event: { pull_request: { user: { login } } } },
+        github: { repository: 'deepseek-ai/deepseek-harness', event: { pull_request: { user: { login } } } },
       })
     }
     for (const [name, selector, variable, pool, hosted] of [
@@ -1670,7 +1700,8 @@ describe('npm release workflows', () => {
   it('includes private product tarballs in installed verification without publishing them', () => {
     const pack = workflowJob(loadWorkflow('.github/workflows/release.yml'), 'pack')
     if (!Array.isArray(pack.steps)) throw new TypeError('pack must define steps')
-    const product = pack.steps.find(step => isRecord(step) && step.name === 'Pack private product dependencies for verification')
+    const steps: unknown[] = pack.steps
+    const product = steps.find(step => isRecord(step) && step.name === 'Pack private product dependencies for verification')
     if (!isRecord(product)) throw new TypeError('private product packing step is missing')
     expect(product.run).toContain('PRIVATE_PRODUCT_PACKAGE_DIRECTORIES')
     expect(product.run).toContain('./scripts/decrypthub-product.ts')
@@ -1678,7 +1709,7 @@ describe('npm release workflows', () => {
     expect(product.run).not.toContain('publish')
     expect(product.if).toBeUndefined()
     expect(product['continue-on-error']).toBeUndefined()
-    const verify = pack.steps.find(step => isRecord(step) && step.name === 'Verify packed install')
+    const verify = steps.find(step => isRecord(step) && step.name === 'Verify packed install')
     if (!isRecord(verify)) throw new TypeError('packed install verification step is missing')
     expect(verify.run).toBe('pnpm run release:verify-packed-install --family dsh --from dist/npm --from dist/npm-vendor --from dist/npm-landlock --from dist/npm-product')
     expect(verify.if).toBeUndefined()
@@ -1688,7 +1719,7 @@ describe('npm release workflows', () => {
       name: 'Pack release tarballs',
       run: 'pnpm run release:pack --family dsh --out dist/npm --concurrency 8',
     }))
-    const upload = pack.steps.find(step => isRecord(step) && step.uses === 'actions/upload-artifact@v7.0.1')
+    const upload = steps.find(step => isRecord(step) && step.uses === 'actions/upload-artifact@v7.0.1')
     expect(upload).toMatchObject({ with: { name: 'dsh-npm-tarballs', path: 'dist/npm/*' } })
     const publish = workflowJob(loadWorkflow('.github/workflows/release-publish.yml'), 'publish')
     expect(JSON.stringify(publish)).not.toContain('dist/npm-product')

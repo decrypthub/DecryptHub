@@ -15,7 +15,7 @@
  * @module @deepseek-ai/dsh-mcp-client
  */
 
-import { Context, type Fiber } from '@deepseek-ai/cordis'
+import { Context } from '@deepseek-ai/cordis'
 import z from '@deepseek-ai/schemastery'
 import { scopeOf } from '@deepseek-ai/dsh-scope'
 import { resolveReconnectPolicy, startConnection } from './connection.ts'
@@ -23,15 +23,12 @@ import type { ReconnectConfig } from './connection.ts'
 import { hasOAuthWithAuthorizationHeader, StdioSchema, StreamableHttpSchema } from './config.ts'
 import type { ConfigInput } from './config.ts'
 import { registerServerContext } from './server-context.ts'
-import { connectionStatusIn, registerStatusCell } from './status.ts'
-import type { McpConnectionStatusHandle, McpConnectionToolCaller } from './status.ts'
+import { registerStatusCell } from './status.ts'
 import { McpOAuthCredentials } from './oauth-credentials.ts'
 import type { McpOAuthConfig } from './oauth-options.ts'
 // Side-effect type import: declaration-merges `ctx.tools` onto Context.
 import type {} from '@deepseek-ai/dsh-tools'
 
-export { SERVER_NAME_PATTERN } from './config.ts'
-export { assertTemplateSyntax } from './templates.ts'
 export { createMcpToolDefinition } from './tools.ts'
 export { McpLocalError, McpToolError } from './diagnostic.ts'
 export type { McpLocalErrorCode, McpToolErrorCode } from './diagnostic.ts'
@@ -40,7 +37,7 @@ export type { ReconnectConfig, ResolvedReconnectPolicy } from './connection.ts'
 export type { ConfigInput } from './config.ts'
 export { McpClientHost } from './host.ts'
 export type { McpServerInstance } from './host.ts'
-export type { McpConnectionStatusHandle } from './status.ts'
+export type { McpConnectionStatusHandle, McpConnectionToolCaller } from './status.ts'
 export type * from './types.ts'
 export type { McpOAuthAuthorization } from './oauth.ts'
 export type { McpOAuthConfig, McpOAuthConfigInput } from './oauth-options.ts'
@@ -58,24 +55,6 @@ export const inject = ['tools']
  * duplicates inside one Agent remain mutually exclusive.
  */
 const activeServerNames = new WeakMap<object, Set<string>>()
-
-/**
- * Read an MCP instance's stable status handle. Reloading the same Fiber keeps
- * the handle; final disposal detaches observers and leaves its last state readable.
- * @param fiber - the plugin Fiber or the handle returned by `ctx.plugin()`.
- * @returns the status handle, or `undefined` before the instance registers one.
- */
-export function connectionStatusOf(fiber: Fiber): McpConnectionStatusHandle | undefined {
-  return connectionStatusIn(fiber)
-}
-
-/** Get the raw caller used by Host integrations for their own fixed operations.
- * @param fiber - the specific MCP instance providing the transport.
- * @returns a caller owned by that supervisor, or undefined before it mounts.
- */
-export function connectionToolCallerOf(fiber: Fiber): McpConnectionToolCaller | undefined {
-  return connectionStatusIn(fiber)?.callTool
-}
 
 // ---- Config ----
 

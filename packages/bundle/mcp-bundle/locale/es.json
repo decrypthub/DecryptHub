@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Habilidades y MCP",
+    "description": "Permite al modelo crear y gestionar habilidades y configurar servidores MCP personalizados y componentes oficiales de DecryptHub. Abre Habilidades y MCP para gestionarlos.",
+    "detail": "docs/DETAIL.md"
+  }
+}

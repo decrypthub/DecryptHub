@@ -83,7 +83,7 @@ export type Config = Volatile<IntegrationConfig>
 /** Product plugin identity. */
 export const name = 'decrypthub-integrations'
 /** Existing services own MCP lifecycle, dispatch policy and working directories. */
-export const inject = ['agents', 'tools', 'workingDirectory', 'mcpManager']
+export const inject = ['agents', 'tools', 'workingDirectory', 'mcpManager', 'mcpClientHost']
 
 interface Binding { cwd: string; entry: string; handle: Fiber; unobserve?: () => void }
 
@@ -252,7 +252,7 @@ async function mountIntegration(ctx: Context, config: IntegrationConfig): Promis
 
   const retire = async (binding: Binding): Promise<void> => {
     await binding.handle.dispose()
-    const closure = McpClient.connectionStatusOf(binding.handle)?.closure()
+    const closure = ctx.mcpClientHost.connectionStatusOf(binding.handle)?.closure()
     if (closure !== undefined && (!closure.closeConfirmed || closure.cleanupError !== undefined)) {
       throw new Error('DecryptHub WDH: the previous connection did not close cleanly. Restart this application before reconnecting.')
     }
@@ -283,9 +283,9 @@ async function mountIntegration(ctx: Context, config: IntegrationConfig): Promis
     const binding: Binding = { cwd, entry: nextEntry, handle }
     bindings.set(agent, binding)
     await handle.await()
-    const status = McpClient.connectionStatusOf(handle)
+    const status = ctx.mcpClientHost.connectionStatusOf(handle)
     if (liveComponents !== undefined && status !== undefined) {
-      const call = McpClient.connectionToolCallerOf(handle)
+      const call = ctx.mcpClientHost.connectionToolCallerOf(handle)
       binding.unobserve = liveComponents.observeWdh(agent.id, cwd, () => status.current(), listener => status.onChange(listener),
         call === undefined ? undefined : async (selection, signal) => {
           const check = (): void => {
@@ -336,7 +336,7 @@ async function mountIntegration(ctx: Context, config: IntegrationConfig): Promis
     if (!exec.name.startsWith('mcp__wdh__') && !resourceCall) return undefined
     const binding = exec.agent === undefined ? undefined : bindings.get(exec.agent)
     if (stopped || exec.agent === undefined || binding === undefined
-      || McpClient.connectionStatusOf(binding.handle)?.current().state !== 'connected'
+      || ctx.mcpClientHost.connectionStatusOf(binding.handle)?.current().state !== 'connected'
       || binding.cwd !== ctx.workingDirectory.get(exec.agent.session)) {
       return 'The WDH workspace changed or its connection is unavailable. Retry in the next step after reconnection.'
     }

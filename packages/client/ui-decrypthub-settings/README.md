@@ -7,6 +7,8 @@ kind: "package-reference"
 
 English | [中文](README.zh.md)
 
+Memory and role share catalog creation actions; the memory search and editor focus targets retain their existing markup and behavior.
+
 ## Summary
 
 Contributes one `settings.section` entry and matching main-panel surface. Memory is the host catalog; Set role swaps to the role editor in the same surface, with Back to memory. The memory catalog lists, searches, adds, edits, and removes `product-memory` entries; the role view edits the `product-persona` text. Both read and write through `ctx.remote.settings`, so the pages, the settings document, and the agent's own tools edit one durable source with one revision check. Creation prefers asking the agent in a session, with a manual editor as the alternate path.

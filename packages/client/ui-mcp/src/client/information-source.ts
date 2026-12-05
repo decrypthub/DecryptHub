@@ -51,7 +51,7 @@ export class InformationSource {
       Promise.resolve().then(() => this.operations.instructions()),
       Promise.resolve().then(() => this.operations.plugins()),
     ])
-    if (this.closed || sequence !== this.sequence) return
+    if (!this.isCurrent(sequence)) return
     this.store.set({
       loading: false,
       instructionsFailed: instructions.status === 'rejected',
@@ -76,6 +76,8 @@ export class InformationSource {
         }])] : [],
     })
   }
+
+  private isCurrent(sequence: number): boolean { return !this.closed && sequence === this.sequence }
 
   /** Clear data from a disconnected Host before its replacement can be observed. */
   reset(): void {

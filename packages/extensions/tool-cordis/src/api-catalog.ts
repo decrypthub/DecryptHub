@@ -2737,6 +2737,29 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
     description: 'Validates, mounts, probes, and authorizes MCP servers for the plugin that manages them.',
     methods: [
       {
+        signature: 'isValidServerName(value: string): boolean',
+        description: 'Check the MCP server-name syntax without reserving a name.',
+        parameters: [{ name: 'value', description: 'proposed server name.' }],
+        returns: 'whether the name matches the shared transport schemas.',
+      },
+      {
+        signature: 'validateTemplate(value: string, field: string): void',
+        description: 'Validate a credential-template string without resolving a credential.',
+        parameters: [{ name: 'value', description: 'literal or credential-template text.' }, { name: 'field', description: 'field path included in a validation failure.' }],
+      },
+      {
+        signature: 'connectionStatusOf(fiber: Fiber): McpConnectionStatusHandle | undefined',
+        description: 'Read the stable status handle of one managed client.',
+        parameters: [{ name: 'fiber', description: 'the client Fiber or its plugin handle.' }],
+        returns: 'the registered status handle, or undefined before registration.',
+      },
+      {
+        signature: 'connectionToolCallerOf(fiber: Fiber): McpConnectionToolCaller | undefined',
+        description: 'Read the current-generation tool caller for a fixed Host operation.',
+        parameters: [{ name: 'fiber', description: 'the specific client Fiber providing the transport.' }],
+        returns: 'its supervisor-owned caller, or undefined before activation.',
+      },
+      {
         signature: 'validate(input: ConfigInput, path: readonly string[]): Config',
         description: 'Resolve a server configuration and refuse what an instance would refuse when it starts.',
         parameters: [{ name: 'input', description: 'server configuration before defaults.' }, { name: 'path', description: 'configuration path naming the server; every failure message starts with it.' }],
@@ -8692,6 +8715,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'McpConnectionStatusHandle',
     declaration: 'export interface McpConnectionStatusHandle {\n    current(): McpConnectionStatus;\n    closure(): McpCloseResult;\n    onChange(callback: (status: McpConnectionStatus) => void | Promise<void>): () => void;\n}',
+  },
+  {
+    name: 'McpConnectionToolCaller',
+    declaration: 'export type McpConnectionToolCaller = (name: string, args: Record<string, JsonValue>, signal: AbortSignal) => Promise<JsonValue>;',
   },
   {
     name: 'McpManagedServerStatus',

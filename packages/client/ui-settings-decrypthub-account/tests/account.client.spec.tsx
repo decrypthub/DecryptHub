@@ -29,7 +29,7 @@ it('refreshes a cached identity with an unknown coin balance without requiring l
   f.native.get = vi.fn(async () => ({ ...signedIn,
     profile: { ...signedIn.profile!, avatarUrl: null, coins: null } }))
   const source = new CommunityAccountSource(f.native)
-  onTestFinished(() => source.dispose())
+  onTestFinished(() => { source.dispose() })
   await waitFor(() => { expect(f.native.refresh).toHaveBeenCalledTimes(1) })
   await waitFor(() => { expect(source.store.getSnapshot().state?.profile?.coins).toBe(23) })
   expect(f.native.start).not.toHaveBeenCalled()

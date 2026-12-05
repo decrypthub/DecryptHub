@@ -9,6 +9,7 @@ import { PROTOCOL_VERSION } from '@agentclientprotocol/sdk'
 import { startMockLlmServer } from '@deepseek-ai/dsh-llm-mock-server'
 import { launchAcpTestAgent, type AgentUnderTest, type LaunchedAcpTestAgent } from '@deepseek-ai/dsh-session-snapshot'
 import { expect, it } from 'vitest'
+import { z } from 'zod'
 import { cleanupAcpExampleTest } from './cleanup.ts'
 
 const repoRoot = fileURLToPath(new URL('../../../../../../', import.meta.url))
@@ -113,11 +114,11 @@ it('keeps account model-listing diagnostics on stderr during API-key session cre
   }
 })
 
-it('keeps MCP resource-listing diagnostics off stdout for a tools-only client server', async () => {
+it('keeps tools-only MCP connection diagnostics off stdout without offering resource operations', async () => {
   const cwd = await mkdtemp(join(tmpdir(), 'dsh-acp-stdout-'))
   const llm = await startMockLlmServer({
     sequence: ['tool_call_success', 'success'],
-    toolName: 'list_mcp_resources',
+    toolName: 'mcp_server_status',
     toolArguments: JSON.stringify({ server: 'fixture' }),
   })
   let launched: LaunchedAcpTestAgent | undefined
@@ -141,7 +142,7 @@ it('keeps MCP resource-listing diagnostics off stdout for a tools-only client se
     })
     await expect(launched.client.prompt({
       sessionId: created.sessionId,
-      prompt: [{ type: 'text', text: 'list the fixture resources' }],
+      prompt: [{ type: 'text', text: 'check the fixture connection and resource support' }],
     })).resolves.toEqual({ stopReason: 'end_turn' })
     expect(launched.updates).toContainEqual(expect.objectContaining({ sessionUpdate: 'tool_call_update', status: 'completed' }))
     await launched.client.closeSession({ sessionId: created.sessionId })
@@ -149,6 +150,9 @@ it('keeps MCP resource-listing diagnostics off stdout for a tools-only client se
 
     expect(launched.child.exitCode).toBe(0)
     expect(llm.requests.map(request => request.behavior)).toEqual(['tool_call_success', 'success'])
+    const request = z.object({ tools: z.array(z.object({ name: z.string() })) }).parse(llm.requests[0]!.body)
+    expect(request.tools.map(tool => tool.name)).toContain('mcp_server_status')
+    expect(request.tools.map(tool => tool.name)).not.toContain('list_mcp_resources')
     expect(jsonRpcFrames(launched).length).toBeGreaterThanOrEqual(5)
   } finally {
     const cleanup = await Promise.allSettled([cleanupAcpExampleTest(launched, cwd), llm.close()])
